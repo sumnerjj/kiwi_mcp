@@ -1,0 +1,96 @@
+# Kiwi Fitness MCP Server
+
+Kiwi Fitness is a Model Context Protocol (MCP) server that generates customized multi-session workout programs for the Kiwi Fitness ChatGPT app. The server exposes a single tool, `generate-workout`, which accepts user preferences (experience, goals, equipment, and limitations) and returns a structured training plan ready for presentation inside ChatGPT.
+
+## Prerequisites
+
+- Node.js 18+
+- npm 9+
+
+## Getting Started
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Build the TypeScript sources:
+
+```bash
+npm run build
+```
+
+Run the server over stdio (useful for local testing with the MCP CLI):
+
+```bash
+npx kiwi-fitness-mcp
+```
+
+You can also run it directly from TypeScript during development:
+
+```bash
+npm run dev
+```
+
+## Integrating with ChatGPT
+
+1. Build the project (`npm run build`).
+2. Reference the compiled binary (`dist/index.js`) in your ChatGPT MCP configuration, for example:
+
+    ```json
+    {
+      "name": "kiwi-fitness",
+      "command": "node",
+      "args": ["/absolute/path/to/kiwi_mcp/dist/index.js"],
+      "cwd": "/absolute/path/to/kiwi_mcp"
+    }
+    ```
+
+3. Restart ChatGPT (or your MCP-compatible client) so it can pick up the new server.
+4. Use the `generate-workout` tool from the Kiwi Fitness app to create workouts.
+
+## Tool Interface
+
+The `generate-workout` tool accepts the following parameters:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `experienceLevel` | enum (`beginner`, `intermediate`, `advanced`) | User's training background. |
+| `primaryGoal` | enum (`strength`, `hypertrophy`, `endurance`, `weight_loss`, `general_fitness`) | Main training objective. |
+| `sessionsPerWeek` | `number` (1-7) | Target training frequency. |
+| `sessionLengthMinutes` | `number` (20-120) | Desired session duration. |
+| `availableEquipment` | `string[]` | Free-form list describing equipment (e.g., `"dumbbells"`, `"resistance bands"`). |
+| `preferredFocusAreas` | array of enums (`full_body`, `upper_body`, `lower_body`, `core`, `conditioning`, `mobility`) | Optional emphasis areas to distribute across the week. |
+| `injuriesOrLimitations` | `string[]` | Movements or body parts to protect. |
+| `workoutLocation` | enum (`gym`, `home`, `outdoor`) | Primary training environment. |
+| `additionalPreferences` | `string[]` | Any extra flavor notes (e.g., likes kettlebells, needs quiet sessions). |
+
+The tool returns both Markdown and structured JSON describing the workout schedule, including warm-ups, primary blocks, optional finishers, cooldowns, and coaching guidance.
+
+## Example Invocation Payload
+
+```json
+{
+  "experienceLevel": "intermediate",
+  "primaryGoal": "strength",
+  "sessionsPerWeek": 4,
+  "sessionLengthMinutes": 55,
+  "availableEquipment": ["dumbbells", "kettlebells", "pull-up bar"],
+  "preferredFocusAreas": ["upper_body", "lower_body", "conditioning", "mobility"],
+  "injuriesOrLimitations": ["left knee irritation"],
+  "workoutLocation": "home",
+  "additionalPreferences": ["enjoys kettlebell complexes"]
+}
+```
+
+## Development Notes
+
+- The server uses the `@modelcontextprotocol/sdk` TypeScript SDK and communicates over stdio.
+- Zod schemas validate both input and structured output for safety and predictable tool usage.
+- Update `exerciseLibrary` in `src/index.ts` to tweak exercise selection logic or add modality-specific equipment.
+- Run `npm run build` before distributing or linking the server into ChatGPT.
+
+## License
+
+MIT
