@@ -71,6 +71,14 @@ const workoutRequestShape = {
     .array(z.string())
     .default([])
     .describe('List of available equipment keywords (e.g., dumbbells, bands, bodyweight).'),
+  preferredEquipmentOptions: z
+    .array(z.string().min(1))
+    .default([])
+    .describe('Canonical equipment options (from the Kiwi resource) to prioritize in the plan.'),
+  targetMuscleGroups: z
+    .array(z.string().min(1))
+    .default([])
+    .describe('Canonical muscle groups (from the Kiwi resource) the plan should emphasize when possible.'),
   preferredFocusAreas: z
     .array(z.enum(['full_body', 'upper_body', 'lower_body', 'core', 'conditioning', 'mobility']))
     .default([])
@@ -180,9 +188,17 @@ const exerciseLookupCandidateShape = z.object({
     .optional()
     .describe('Optional target goal for the candidate exercise.'),
   equipment: z
-    .array(z.enum(['bodyweight', 'dumbbells', 'barbell', 'kettlebells', 'machines', 'bands', 'cardio', 'mobility']))
+    .array(z.string().min(1))
     .default([])
-    .describe('Equipment assumed for this candidate.'),
+    .describe(
+      'Canonical equipment strings (see Kiwi equipment options resource) you would like to prefer for this candidate.'
+    ),
+  targetMuscleGroups: z
+    .array(z.string().min(1))
+    .default([])
+    .describe(
+      'Canonical muscle groups (see Kiwi target muscle group resource) you would like to prioritize when matching this candidate.'
+    ),
   limit: z
     .number()
     .int()
@@ -210,9 +226,13 @@ const exerciseLookupInputShape = {
     .optional()
     .describe('Goal to prioritize when the candidate omits one.'),
   fallbackEquipment: z
-    .array(z.enum(['bodyweight', 'dumbbells', 'barbell', 'kettlebells', 'machines', 'bands', 'cardio', 'mobility']))
+    .array(z.string().min(1))
     .default([])
-    .describe('Equipment constraints to apply when the candidate omits them.')
+    .describe('Canonical equipment strings to apply when the candidate omits them.'),
+  fallbackTargetMuscleGroups: z
+    .array(z.string().min(1))
+    .default([])
+    .describe('Canonical muscle groups to prefer when the candidate omits them.')
 };
 
 const exerciseLookupInputSchema = z.object(exerciseLookupInputShape);
@@ -254,15 +274,77 @@ type SessionTemplate = {
 };
 
 const EQUIPMENT_KEYWORDS: Record<EquipmentTag, string[]> = {
-  bodyweight: ['bodyweight', 'no equipment', 'none', 'calisthenics'],
-  dumbbells: ['dumbbell', 'dumbbells'],
-  barbell: ['barbell', 'rack'],
-  kettlebells: ['kettlebell', 'kettlebells'],
-  machines: ['machine', 'gym', 'cable'],
-  bands: ['band', 'resistance band'],
-  cardio: ['bike', 'treadmill', 'rower', 'erg', 'elliptical'],
-  mobility: ['yoga mat', 'foam roller', 'mobility']
+  bodyweight: ['bodyweight', 'body weight', 'no equipment', 'none', 'calisthenics', 'assisted', 'self-assisted'],
+  dumbbells: ['dumbbell', 'dumbbells', 'db'],
+  barbell: ['barbell', 'bb', 'olympic bar', 'trap bar', 'ez bar'],
+  kettlebells: ['kettlebell', 'kb'],
+  machines: ['machine', 'gym', 'cable', 'lever', 'smith', 'sled', 'selectorized', 'plate loaded', 'hack squat', 'hammer strength'],
+  bands: ['band', 'resistance band', 'mini band', 'loop band'],
+  cardio: ['bike', 'treadmill', 'rower', 'erg', 'elliptical', 'ski', 'stepper', 'stair', 'assault', 'airdyne', 'versa', 'jump rope', 'battle rope'],
+  mobility: ['yoga mat', 'foam roller', 'mobility', 'stability ball', 'stick', 'roller', 'pilates']
 };
+
+type EquipmentEnumRecord = { equipment: string };
+type TargetMuscleGroupEnumRecord = { target_muscle_group: string };
+
+function normalizeLookupValue(value: string | undefined): string {
+  return (value ?? '').toLowerCase().replace(/[^a-z0-9&/,\s-]+/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function expandPreferenceKeys(value: string | undefined): string[] {
+  const normalized = normalizeLookupValue(value);
+  if (!normalized) {
+    return [];
+  }
+
+  const keys = new Set<string>([normalized]);
+  normalized
+    .split(/[,&/]+/)
+    .map((segment) => normalizeLookupValue(segment))
+    .filter((segment) => segment.length > 0)
+    .forEach((segment) => keys.add(segment));
+
+  return Array.from(keys);
+}
+
+function buildPreferenceSet(values: string[]): Set<string> {
+  const set = new Set<string>();
+  values.forEach((value) => {
+    expandPreferenceKeys(value).forEach((key) => set.add(key));
+  });
+  return set;
+}
+
+const CANONICAL_EQUIPMENT_OPTIONS: string[] = Array.from(
+  new Set(
+    (equipmentEnum as EquipmentEnumRecord[])
+      .map((record) => record.equipment?.trim())
+      .filter((value): value is string => Boolean(value && value.length))
+  )
+).sort((a, b) => a.localeCompare(b));
+
+const CANONICAL_MUSCLE_GROUP_OPTIONS: string[] = Array.from(
+  new Set(
+    (targetMuscleGroupsEnum as TargetMuscleGroupEnumRecord[])
+      .map((record) => record.target_muscle_group?.trim())
+      .filter((value): value is string => Boolean(value && value.length))
+  )
+).sort((a, b) => a.localeCompare(b));
+
+function mapEquipmentStringsToTags(values: string[]): Set<EquipmentTag> {
+  const normalizedTokens = buildPreferenceSet(values);
+  const tags = new Set<EquipmentTag>();
+
+  normalizedTokens.forEach((token) => {
+    (Object.entries(EQUIPMENT_KEYWORDS) as [EquipmentTag, string[]][]).forEach(([tag, keywords]) => {
+      if (keywords.some((keyword) => token.includes(keyword))) {
+        tags.add(tag);
+      }
+    });
+  });
+
+  return tags;
+}
 
 type RawExerciseRecord = {
   exercise_name: string;
@@ -605,7 +687,8 @@ const EXERCISES_BY_ID = new Map<string, ExerciseOption>(
 function normalizeEquipment(input: WorkoutRequest): Set<EquipmentTag> {
   const normalized = new Set<EquipmentTag>();
 
-  const lowerEquipment = input.availableEquipment.map((item) => item.toLowerCase());
+  const combinedEquipmentInputs = [...input.availableEquipment, ...(input.preferredEquipmentOptions ?? [])];
+  const lowerEquipment = combinedEquipmentInputs.map((item) => item.toLowerCase());
 
   for (const [tag, keywords] of Object.entries(EQUIPMENT_KEYWORDS) as [EquipmentTag, string[]][]) {
     if (
@@ -625,17 +708,56 @@ function normalizeEquipment(input: WorkoutRequest): Set<EquipmentTag> {
     normalized.add('machines');
   }
 
+  mapEquipmentStringsToTags(input.preferredEquipmentOptions ?? []).forEach((tag) => normalized.add(tag));
+
   return normalized;
 }
 
 type PreferredExerciseSelector = (focus: FocusArea, count: number) => ExerciseOption[];
+
+type PlanPreferences = {
+  equipment: Set<string>;
+  muscleGroups: Set<string>;
+};
+
+function buildPlanPreferences(request: WorkoutRequest): PlanPreferences {
+  return {
+    equipment: buildPreferenceSet(request.preferredEquipmentOptions ?? []),
+    muscleGroups: buildPreferenceSet(request.targetMuscleGroups ?? [])
+  };
+}
+
+function preferenceScore(exercise: ExerciseOption, planPreferences?: PlanPreferences): number {
+  if (!planPreferences) {
+    return 0;
+  }
+
+  let score = 0;
+
+  if (planPreferences.muscleGroups.size) {
+    const muscleKeys = expandPreferenceKeys(exercise.targetMuscleGroup);
+    if (muscleKeys.some((key) => planPreferences.muscleGroups.has(key))) {
+      score += 4;
+    }
+  }
+
+  if (planPreferences.equipment.size) {
+    const equipmentKeys = expandPreferenceKeys(exercise.equipmentDetail);
+    if (equipmentKeys.some((key) => planPreferences.equipment.has(key))) {
+      score += 3;
+    }
+  }
+
+  return score;
+}
 
 function selectExercises(
   focusArea: FocusArea,
   primaryGoal: PrimaryGoal,
   equipment: Set<EquipmentTag>,
   count: number,
-  preferredSelector?: PreferredExerciseSelector
+  preferredSelector?: PreferredExerciseSelector,
+  planPreferences?: PlanPreferences
 ) {
   const matches = exerciseLibrary.filter((exercise) => {
     if (exercise.focus !== focusArea) {
@@ -660,9 +782,22 @@ function selectExercises(
 
   const availableBase = matches.length > 0 ? matches : fallback;
   const available = availableBase.length > 0 ? availableBase : exerciseLibrary;
+  const prioritized = available
+    .slice()
+    .sort((a, b) => {
+      const prefDelta = preferenceScore(b, planPreferences) - preferenceScore(a, planPreferences);
+      if (prefDelta !== 0) {
+        return prefDelta;
+      }
+      return a.name.localeCompare(b.name);
+    });
 
-  for (let i = 0; selection.length < count && available.length > 0; i += 1) {
-    selection.push(available[i % available.length]);
+  for (let i = 0; selection.length < count && prioritized.length > 0; i += 1) {
+    const candidate = prioritized[i % prioritized.length];
+    if (selection.some((existing) => (existing.id || existing.name) === (candidate.id || candidate.name))) {
+      continue;
+    }
+    selection.push(candidate);
   }
 
   return selection;
@@ -755,6 +890,8 @@ function scoreExercisesForCandidate(options: {
   focusFilter?: Set<FocusArea>;
   primaryGoal?: GoalPreference;
   equipmentFilter?: Set<EquipmentTag>;
+  equipmentDetailFilter?: Set<string>;
+  targetMuscleGroupFilter?: Set<string>;
 }): ExerciseLookupResult['candidates'][number]['matches'] {
   const normalizedQuery = options.name.toLowerCase().trim();
   const queryTokens = normalizedQuery.split(/\s+/).filter(Boolean);
@@ -805,6 +942,20 @@ function scoreExercisesForCandidate(options: {
     if (options.equipmentFilter && options.equipmentFilter.size > 0) {
       const matches = exercise.equipmentTags.filter((tag) => options.equipmentFilter?.has(tag)).length;
       score += matches;
+    }
+
+    if (options.targetMuscleGroupFilter && options.targetMuscleGroupFilter.size > 0) {
+      const muscleKeys = expandPreferenceKeys(exercise.targetMuscleGroup);
+      if (muscleKeys.some((key) => options.targetMuscleGroupFilter?.has(key))) {
+        score += 6;
+      }
+    }
+
+    if (options.equipmentDetailFilter && options.equipmentDetailFilter.size > 0) {
+      const equipmentKeys = expandPreferenceKeys(exercise.equipmentDetail);
+      if (equipmentKeys.some((key) => options.equipmentDetailFilter?.has(key))) {
+        score += 4;
+      }
     }
 
     if (normalizedQuery.length) {
@@ -873,10 +1024,16 @@ function lookupExercises(params: ExerciseLookupRequest): ExerciseLookupResult {
   const fallbackFocus = params.fallbackFocusAreas.length
     ? new Set<FocusArea>(params.fallbackFocusAreas)
     : undefined;
-  const fallbackEquipment = params.fallbackEquipment.length
-    ? new Set<EquipmentTag>(params.fallbackEquipment)
+  const fallbackEquipmentTags = params.fallbackEquipment.length
+    ? mapEquipmentStringsToTags(params.fallbackEquipment)
+    : undefined;
+  const fallbackEquipmentDetail = params.fallbackEquipment.length
+    ? buildPreferenceSet(params.fallbackEquipment)
     : undefined;
   const fallbackGoal = params.fallbackPrimaryGoal;
+  const fallbackMuscleGroups = params.fallbackTargetMuscleGroups.length
+    ? buildPreferenceSet(params.fallbackTargetMuscleGroups)
+    : undefined;
 
   const unmatched: string[] = [];
 
@@ -884,17 +1041,26 @@ function lookupExercises(params: ExerciseLookupRequest): ExerciseLookupResult {
     const focusFilter = candidate.focusArea
       ? new Set<FocusArea>([candidate.focusArea])
       : fallbackFocus;
-    const equipmentFilter = candidate.equipment.length
-      ? new Set<EquipmentTag>(candidate.equipment)
-      : fallbackEquipment;
+    const equipmentFilterRaw = candidate.equipment.length
+      ? mapEquipmentStringsToTags(candidate.equipment)
+      : fallbackEquipmentTags;
+    const equipmentFilter = equipmentFilterRaw && equipmentFilterRaw.size ? equipmentFilterRaw : undefined;
     const primaryGoal = candidate.primaryGoal ?? fallbackGoal;
+    const equipmentDetailFilter = candidate.equipment.length
+      ? buildPreferenceSet(candidate.equipment)
+      : fallbackEquipmentDetail;
+    const targetMuscleFilter = candidate.targetMuscleGroups.length
+      ? buildPreferenceSet(candidate.targetMuscleGroups)
+      : fallbackMuscleGroups;
 
     const matches = scoreExercisesForCandidate({
       name: candidate.name,
       limit: candidate.limit,
       focusFilter,
       primaryGoal,
-      equipmentFilter
+      equipmentFilter,
+      equipmentDetailFilter,
+      targetMuscleGroupFilter: targetMuscleFilter
     });
 
     if (matches.length === 0) {
@@ -1027,9 +1193,10 @@ function createSessionBlock(
   goal: PrimaryGoal,
   equipment: Set<EquipmentTag>,
   request: WorkoutRequest,
-  preferredSelector?: PreferredExerciseSelector
+  preferredSelector?: PreferredExerciseSelector,
+  planPreferences?: PlanPreferences
 ) {
-  const anchorExercises = selectExercises(focus, goal, equipment, 3, preferredSelector);
+  const anchorExercises = selectExercises(focus, goal, equipment, 3, preferredSelector, planPreferences);
 
   const blockTitle =
     goal === 'strength'
@@ -1084,7 +1251,8 @@ function optionalFinisher(
   request: WorkoutRequest,
   focus: FocusArea,
   equipment: Set<EquipmentTag>,
-  preferredSelector?: PreferredExerciseSelector
+  preferredSelector?: PreferredExerciseSelector,
+  planPreferences?: PlanPreferences
 ) {
   if (focus === 'mobility') {
     return undefined;
@@ -1099,7 +1267,8 @@ function optionalFinisher(
     request.primaryGoal,
     equipment,
     1,
-    preferredSelector
+    preferredSelector,
+    planPreferences
   )[0];
 
   return {
@@ -1122,6 +1291,7 @@ function buildSchedule(
 ): WorkoutPlan['schedule'] {
   const templates = buildSessionTemplates(request);
   const equipment = normalizeEquipment(request);
+  const planPreferences = buildPlanPreferences(request);
   const template = templates[0];
 
   if (!template) {
@@ -1134,9 +1304,10 @@ function buildSchedule(
     request.primaryGoal,
     equipment,
     request,
-    preferredSelector
+    preferredSelector,
+    planPreferences
   );
-  const finisher = optionalFinisher(request, template.focusArea, equipment, preferredSelector);
+  const finisher = optionalFinisher(request, template.focusArea, equipment, preferredSelector, planPreferences);
 
   const blocks = finisher ? [mainBlock, finisher] : [mainBlock];
 
@@ -1207,11 +1378,14 @@ const SERVER_NAME = 'kiwi-fitness';
 const SERVER_VERSION = '1.0.0';
 const SERVER_INSTRUCTIONS = [
   'Workflow: always begin by calling the exercise-lookup tool to review canonical exercise ids for the desired focus.',
+  'Consult the kiwi-equipment-options and kiwi-target-muscle-groups resources for canonical filters before invoking tools.',
   'After selecting the exercises you want, call generate-workout and supply those selections in the selectedExercises field so the plan can embed ids.',
   'Avoid calling generate-workout without first gathering exercise options unless the user explicitly instructs otherwise.'
 ].join(' ');
 
 const WORKOUT_WIDGET_URI = 'ui://kiwi/workout-plan-v1.html';
+const EQUIPMENT_OPTIONS_RESOURCE_URI = 'data://kiwi/equipment-options.v1.json';
+const MUSCLE_GROUP_OPTIONS_RESOURCE_URI = 'data://kiwi/target-muscle-groups.v1.json';
 
 const WORKOUT_WIDGET_HTML = `
 <div id="kiwi-workout-root" class="app-shell">
@@ -1594,7 +1768,7 @@ server.registerTool(
   {
     title: 'Lookup Exercises',
     description:
-      'Step 1: retrieve canonical exercise names and ids that match the requested focus, goal, and equipment.',
+      'Step 1: retrieve canonical exercise metadata (id, equipment, muscle groups) that matches the requested focus, goal, and filters.',
     inputSchema: exerciseLookupInputShape,
     outputSchema: exerciseLookupResultShape,
     annotations: {
@@ -1611,7 +1785,10 @@ server.registerTool(
       candidates: params.candidates.length,
       fallbackFocusAreas: params.fallbackFocusAreas,
       fallbackPrimaryGoal: params.fallbackPrimaryGoal,
-      fallbackEquipment: params.fallbackEquipment
+      fallbackEquipment: params.fallbackEquipment,
+      fallbackTargetMuscleGroups: params.fallbackTargetMuscleGroups,
+      candidatesWithEquipmentFilters: params.candidates.filter((candidate) => candidate.equipment.length > 0).length,
+      candidatesWithMuscleFilters: params.candidates.filter((candidate) => candidate.targetMuscleGroups.length > 0).length
     });
     console.log('[exercise-lookup] request payload', JSON.stringify(params, null, 2));
     const result = lookupExercises(params);
@@ -1626,8 +1803,14 @@ server.registerTool(
 
       lines.push(`- ${candidate.requestedName}:`);
       candidate.matches.forEach((match, index) => {
+        const detailParts = [
+          `id: ${match.id}`,
+          match.targetMuscleGroup ? `target: ${match.targetMuscleGroup}` : undefined,
+          match.equipmentDetail ? `equipment: ${match.equipmentDetail}` : undefined,
+          match.equipmentTags.length ? `tags: ${match.equipmentTags.join('/')}` : undefined
+        ].filter(Boolean);
         lines.push(
-          `    ${index + 1}. ${match.name} (${match.focusArea}) — id: ${match.id}, equipment: ${match.equipmentTags.join(', ')}`
+          `    ${index + 1}. ${match.name} (${match.focusArea}) — ${detailParts.join(', ') || 'no additional metadata'}`
         );
       });
     });
@@ -1682,12 +1865,48 @@ server.registerResource(
   })
 );
 
+server.registerResource(
+  'kiwi-equipment-options',
+  EQUIPMENT_OPTIONS_RESOURCE_URI,
+  {
+    title: 'Kiwi canonical equipment options',
+    description: 'List of equipment values accepted by Kiwi exercise lookup and workout generators.'
+  },
+  async () => ({
+    contents: [
+      {
+        uri: EQUIPMENT_OPTIONS_RESOURCE_URI,
+        mimeType: 'application/json',
+        text: JSON.stringify({ equipment: CANONICAL_EQUIPMENT_OPTIONS }, null, 2)
+      }
+    ]
+  })
+);
+
+server.registerResource(
+  'kiwi-target-muscle-groups',
+  MUSCLE_GROUP_OPTIONS_RESOURCE_URI,
+  {
+    title: 'Kiwi canonical target muscle groups',
+    description: 'List of muscle group values that can be used with Kiwi exercise lookup filters.'
+  },
+  async () => ({
+    contents: [
+      {
+        uri: MUSCLE_GROUP_OPTIONS_RESOURCE_URI,
+        mimeType: 'application/json',
+        text: JSON.stringify({ targetMuscleGroups: CANONICAL_MUSCLE_GROUP_OPTIONS }, null, 2)
+      }
+    ]
+  })
+);
+
 server.registerTool(
   'generate-workout',
   {
     title: 'Generate Workout Plan',
     description:
-      'Step 2: build a single-session workout plan using the canonical exercises selected after calling exercise-lookup.',
+      'Step 2: build a single-session workout plan using the canonical exercises selected after calling exercise-lookup, honoring the provided equipment and muscle group preferences.',
     inputSchema: workoutRequestShape,
     outputSchema: workoutPlanShape,
     annotations: {
@@ -1705,7 +1924,9 @@ server.registerTool(
       goal: parsed.primaryGoal,
       experience: parsed.experienceLevel,
       sessionsPerWeek: parsed.sessionsPerWeek,
-      selectedExercises: parsed.selectedExercises.length
+      selectedExercises: parsed.selectedExercises.length,
+      preferredEquipmentOptions: parsed.preferredEquipmentOptions.length,
+      targetMuscleGroups: parsed.targetMuscleGroups.length
     });
     console.log('[generate-workout] request payload', JSON.stringify(parsed, null, 2));
     const plan = generatePlan(parsed);
