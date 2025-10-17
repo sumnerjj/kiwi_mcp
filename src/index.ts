@@ -150,49 +150,78 @@ type ExerciseOption = {
   >;
 };
 
-const exerciseLookupInputShape = {
-  query: z
+const exerciseLookupCandidateShape = z.object({
+  name: z
     .string()
     .min(2)
     .max(80)
-    .describe('Optional search phrase to filter exercises by name, movement pattern, or intent.')
-    .optional(),
-  focusAreas: z
-    .array(z.enum(['full_body', 'upper_body', 'lower_body', 'core', 'conditioning', 'mobility']))
-    .default([])
-    .describe('Limit the lookup to specific focus areas.'),
+    .describe('Exercise name or description proposed by the model.'),
+  focusArea: z
+    .enum(['full_body', 'upper_body', 'lower_body', 'core', 'conditioning', 'mobility'])
+    .optional()
+    .describe('Hint for the primary focus area of this candidate.'),
   primaryGoal: z
     .enum(['strength', 'hypertrophy', 'endurance', 'weight_loss', 'general_fitness', 'any'])
     .optional()
-    .describe('Filter by the dominant training outcome.'),
+    .describe('Optional target goal for the candidate exercise.'),
   equipment: z
     .array(z.enum(['bodyweight', 'dumbbells', 'barbell', 'kettlebells', 'machines', 'bands', 'cardio', 'mobility']))
     .default([])
-    .describe('Restrict results to exercises matching the available equipment tags.'),
+    .describe('Equipment assumed for this candidate.'),
   limit: z
     .number()
     .int()
     .min(1)
-    .max(25)
-    .default(10)
-    .describe('Maximum number of exercises to return.')
+    .max(10)
+    .default(5)
+    .describe('Maximum matches to surface for this candidate.'),
+  notes: z
+    .string()
+    .optional()
+    .describe('Optional reasoning captured during the model brainstorm.')
+});
+
+const exerciseLookupInputShape = {
+  candidates: z
+    .array(exerciseLookupCandidateShape)
+    .min(1, 'Provide at least one exercise name to resolve.')
+    .describe('List of model-proposed exercise names to resolve into canonical ids.'),
+  fallbackFocusAreas: z
+    .array(z.enum(['full_body', 'upper_body', 'lower_body', 'core', 'conditioning', 'mobility']))
+    .default([])
+    .describe('Focus areas to prefer when a candidate does not specify one.'),
+  fallbackPrimaryGoal: z
+    .enum(['strength', 'hypertrophy', 'endurance', 'weight_loss', 'general_fitness', 'any'])
+    .optional()
+    .describe('Goal to prioritize when the candidate omits one.'),
+  fallbackEquipment: z
+    .array(z.enum(['bodyweight', 'dumbbells', 'barbell', 'kettlebells', 'machines', 'bands', 'cardio', 'mobility']))
+    .default([])
+    .describe('Equipment constraints to apply when the candidate omits them.')
 };
 
 const exerciseLookupInputSchema = z.object(exerciseLookupInputShape);
 
+const exerciseLookupMatchShape = z.object({
+  id: z.string(),
+  name: z.string(),
+  focusArea: z.enum(['full_body', 'upper_body', 'lower_body', 'core', 'conditioning', 'mobility']),
+  primaryGoal: z.enum(['strength', 'hypertrophy', 'endurance', 'weight_loss', 'general_fitness', 'any']),
+  equipmentTags: z.array(
+    z.enum(['bodyweight', 'dumbbells', 'barbell', 'kettlebells', 'machines', 'bands', 'cardio', 'mobility'])
+  ),
+  score: z.number()
+});
+
 const exerciseLookupResultShape = {
-  matches: z.array(
+  candidates: z.array(
     z.object({
-      id: z.string(),
-      name: z.string(),
-      focusArea: z.enum(['full_body', 'upper_body', 'lower_body', 'core', 'conditioning', 'mobility']),
-      primaryGoal: z.enum(['strength', 'hypertrophy', 'endurance', 'weight_loss', 'general_fitness', 'any']),
-      equipmentTags: z.array(
-        z.enum(['bodyweight', 'dumbbells', 'barbell', 'kettlebells', 'machines', 'bands', 'cardio', 'mobility'])
-      ),
-      score: z.number()
+      requestedName: z.string(),
+      notes: z.string().optional(),
+      matches: z.array(exerciseLookupMatchShape)
     })
-  )
+  ),
+  unmatched: z.array(z.string())
 };
 
 const exerciseLookupResultSchema = z.object(exerciseLookupResultShape);
@@ -563,28 +592,35 @@ function createPreferredExerciseSelector(
   };
 }
 
-function lookupExercises(params: ExerciseLookupRequest): ExerciseLookupResult {
-  const focusFilter = params.focusAreas.length ? new Set<FocusArea>(params.focusAreas) : undefined;
-  const equipmentFilter = params.equipment.length ? new Set<EquipmentTag>(params.equipment) : undefined;
-  const normalizedQuery = params.query?.toLowerCase().trim();
-  const queryTokens = normalizedQuery ? normalizedQuery.split(/\s+/).filter(Boolean) : [];
+type GoalPreference = PrimaryGoal | 'any' | undefined;
+
+function scoreExercisesForCandidate(options: {
+  name: string;
+  limit: number;
+  focusFilter?: Set<FocusArea>;
+  primaryGoal?: GoalPreference;
+  equipmentFilter?: Set<EquipmentTag>;
+}): ExerciseLookupResult['candidates'][number]['matches'] {
+  const normalizedQuery = options.name.toLowerCase().trim();
+  const queryTokens = normalizedQuery.split(/\s+/).filter(Boolean);
 
   const baseCandidates = exerciseLibrary.filter((exercise) => {
-    if (focusFilter && !focusFilter.has(exercise.focus)) {
+    if (options.focusFilter && options.focusFilter.size && !options.focusFilter.has(exercise.focus)) {
       return false;
     }
 
+    const targetGoal = options.primaryGoal;
     if (
-      params.primaryGoal &&
-      params.primaryGoal !== 'any' &&
+      targetGoal &&
+      targetGoal !== 'any' &&
       exercise.primaryGoal !== 'any' &&
-      exercise.primaryGoal !== params.primaryGoal
+      exercise.primaryGoal !== targetGoal
     ) {
       return false;
     }
 
-    if (equipmentFilter && equipmentFilter.size > 0) {
-      const hasMatch = exercise.equipmentTags.some((tag) => equipmentFilter.has(tag));
+    if (options.equipmentFilter && options.equipmentFilter.size > 0) {
+      const hasMatch = exercise.equipmentTags.some((tag) => options.equipmentFilter?.has(tag));
       if (!hasMatch) {
         return false;
       }
@@ -598,24 +634,25 @@ function lookupExercises(params: ExerciseLookupRequest): ExerciseLookupResult {
   const scored = candidates.map((exercise) => {
     let score = 1;
 
-    if (focusFilter && focusFilter.has(exercise.focus)) {
+    if (options.focusFilter && options.focusFilter.has(exercise.focus)) {
       score += 4;
     }
 
-    if (params.primaryGoal) {
-      if (exercise.primaryGoal === params.primaryGoal) {
+    const targetGoal = options.primaryGoal;
+    if (targetGoal) {
+      if (exercise.primaryGoal === targetGoal) {
         score += 3;
       } else if (exercise.primaryGoal === 'any') {
         score += 1;
       }
     }
 
-    if (equipmentFilter && equipmentFilter.size > 0) {
-      const matches = exercise.equipmentTags.filter((tag) => equipmentFilter.has(tag)).length;
+    if (options.equipmentFilter && options.equipmentFilter.size > 0) {
+      const matches = exercise.equipmentTags.filter((tag) => options.equipmentFilter?.has(tag)).length;
       score += matches;
     }
 
-    if (normalizedQuery) {
+    if (normalizedQuery.length) {
       const name = exercise.name.toLowerCase();
       if (name === normalizedQuery) {
         score += 10;
@@ -640,17 +677,58 @@ function lookupExercises(params: ExerciseLookupRequest): ExerciseLookupResult {
     return b.score - a.score;
   });
 
-  const limited = scored.slice(0, params.limit);
+  return scored.slice(0, options.limit).map(({ exercise, score }) => ({
+    id: exercise.id,
+    name: exercise.name,
+    focusArea: exercise.focus,
+    primaryGoal: exercise.primaryGoal,
+    equipmentTags: exercise.equipmentTags,
+    score
+  }));
+}
+
+function lookupExercises(params: ExerciseLookupRequest): ExerciseLookupResult {
+  const fallbackFocus = params.fallbackFocusAreas.length
+    ? new Set<FocusArea>(params.fallbackFocusAreas)
+    : undefined;
+  const fallbackEquipment = params.fallbackEquipment.length
+    ? new Set<EquipmentTag>(params.fallbackEquipment)
+    : undefined;
+  const fallbackGoal = params.fallbackPrimaryGoal;
+
+  const unmatched: string[] = [];
+
+  const candidates = params.candidates.map((candidate) => {
+    const focusFilter = candidate.focusArea
+      ? new Set<FocusArea>([candidate.focusArea])
+      : fallbackFocus;
+    const equipmentFilter = candidate.equipment.length
+      ? new Set<EquipmentTag>(candidate.equipment)
+      : fallbackEquipment;
+    const primaryGoal = candidate.primaryGoal ?? fallbackGoal;
+
+    const matches = scoreExercisesForCandidate({
+      name: candidate.name,
+      limit: candidate.limit,
+      focusFilter,
+      primaryGoal,
+      equipmentFilter
+    });
+
+    if (matches.length === 0) {
+      unmatched.push(candidate.name);
+    }
+
+    return {
+      requestedName: candidate.name,
+      notes: candidate.notes,
+      matches
+    };
+  });
 
   return {
-    matches: limited.map(({ exercise, score }) => ({
-      id: exercise.id,
-      name: exercise.name,
-      focusArea: exercise.focus,
-      primaryGoal: exercise.primaryGoal,
-      equipmentTags: exercise.equipmentTags,
-      score
-    }))
+    candidates,
+    unmatched
   };
 }
 
@@ -1340,15 +1418,30 @@ server.registerTool(
     const params = exerciseLookupInputSchema.parse(input);
     const result = lookupExercises(params);
 
-    const lines = result.matches.map(
-      (match, index) =>
-        `${index + 1}. ${match.name} (${match.focusArea}) — id: ${match.id}, equipment: ${match.equipmentTags.join(', ')}`
-    );
+    const lines: string[] = [];
+
+    result.candidates.forEach((candidate) => {
+      if (!candidate.matches.length) {
+        lines.push(`- ${candidate.requestedName}: no canonical match found.`);
+        return;
+      }
+
+      lines.push(`- ${candidate.requestedName}:`);
+      candidate.matches.forEach((match, index) => {
+        lines.push(
+          `    ${index + 1}. ${match.name} (${match.focusArea}) — id: ${match.id}, equipment: ${match.equipmentTags.join(', ')}`
+        );
+      });
+    });
+
+    if (result.unmatched.length) {
+      lines.push('', `Unmatched entries: ${result.unmatched.join(', ')}`);
+    }
 
     const summary =
       lines.length > 0
         ? ['Canonical exercises available for this request:', ...lines].join('\n')
-        : 'No matching exercises found with the provided filters. Consider broadening the search.';
+        : 'No matching exercises found with the provided candidates. Consider broadening the list or relaxing constraints.';
 
     return {
       content: [
