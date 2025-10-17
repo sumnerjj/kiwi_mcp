@@ -3,6 +3,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
 import express from 'express';
+import exerciseList from './exercise_list.json' with { type: 'json' };
 const selectedExerciseInputShape = z
     .object({
     id: z.string().describe('Canonical exercise identifier returned by the lookup tool.'),
@@ -150,6 +151,10 @@ const exerciseLookupMatchShape = z.object({
     focusArea: z.enum(['full_body', 'upper_body', 'lower_body', 'core', 'conditioning', 'mobility']),
     primaryGoal: z.enum(['strength', 'hypertrophy', 'endurance', 'weight_loss', 'general_fitness', 'any']),
     equipmentTags: z.array(z.enum(['bodyweight', 'dumbbells', 'barbell', 'kettlebells', 'machines', 'bands', 'cardio', 'mobility'])),
+    targetMuscleGroup: z.string().optional(),
+    equipmentDetail: z.string().optional(),
+    imageUrl: z.string().optional(),
+    videoUrl: z.string().optional(),
     score: z.number()
 });
 const exerciseLookupResultShape = {
@@ -171,203 +176,300 @@ const EQUIPMENT_KEYWORDS = {
     cardio: ['bike', 'treadmill', 'rower', 'erg', 'elliptical'],
     mobility: ['yoga mat', 'foam roller', 'mobility']
 };
-const exerciseLibrary = [
+const rawExerciseRecords = exerciseList.filter((record) => typeof record.exercise_name === 'string' && record.exercise_name.trim().length > 0);
+const EXERCISE_ID_SANITIZE_PATTERN = /[^a-z0-9]+/g;
+const SLUG_COLLAPSE_PATTERN = /-{2,}/g;
+function slugifyExerciseName(name) {
+    const sanitized = name
+        .toLowerCase()
+        .replace(EXERCISE_ID_SANITIZE_PATTERN, '-')
+        .replace(SLUG_COLLAPSE_PATTERN, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 80);
+    return sanitized || 'exercise';
+}
+const generatedSlugCounts = new Map();
+function uniqueExerciseId(name) {
+    const base = slugifyExerciseName(name);
+    const count = generatedSlugCounts.get(base) ?? 0;
+    generatedSlugCounts.set(base, count + 1);
+    return count === 0 ? base : `${base}-${count + 1}`;
+}
+const FOCUS_RULES = [
     {
-        id: 'compound-lift-complex',
-        name: 'Compound Lift Complex',
-        focus: 'full_body',
-        primaryGoal: 'strength',
-        equipmentTags: ['barbell', 'dumbbells'],
-        prescription: {
-            sets: '4',
-            reps: '6 reps complex',
-            rest: '120s',
-            notes: 'Combine clean, front squat, push press.'
-        }
-    },
-    {
-        id: 'total-body-power-circuit',
-        name: 'Total-Body Power Circuit',
-        focus: 'full_body',
-        primaryGoal: 'weight_loss',
-        equipmentTags: ['bodyweight', 'dumbbells', 'kettlebells'],
-        prescription: {
-            duration: '3 rounds',
-            notes: 'Rotate hinge, push, squat, core moves EMOM style.'
-        }
-    },
-    {
-        id: 'athletic-movement-flow',
-        name: 'Athletic Movement Flow',
-        focus: 'full_body',
-        primaryGoal: 'general_fitness',
-        equipmentTags: ['bodyweight'],
-        prescription: {
-            duration: '4 x 6 min blocks',
-            notes: 'Lateral bounds, crawl patterns, rotational core.'
-        }
-    },
-    {
-        id: 'goblet-squat',
-        name: 'Goblet Squat',
-        focus: 'lower_body',
-        primaryGoal: 'strength',
-        equipmentTags: ['dumbbells', 'kettlebells'],
-        prescription: { sets: '3', reps: '8-10', tempo: '3-1-1', rest: '90s' }
-    },
-    {
-        id: 'barbell-back-squat',
-        name: 'Barbell Back Squat',
-        focus: 'lower_body',
-        primaryGoal: 'strength',
-        equipmentTags: ['barbell'],
-        prescription: { sets: '4', reps: '5', rest: '120s' }
-    },
-    {
-        id: 'walking-lunge',
-        name: 'Walking Lunge',
-        focus: 'lower_body',
-        primaryGoal: 'any',
-        equipmentTags: ['bodyweight', 'dumbbells', 'kettlebells'],
-        prescription: { sets: '3', reps: '12 steps each leg', rest: '60s' }
-    },
-    {
-        id: 'glute-bridge',
-        name: 'Glute Bridge',
-        focus: 'lower_body',
-        primaryGoal: 'any',
-        equipmentTags: ['bodyweight'],
-        prescription: { sets: '3', reps: '15', rest: '45s' }
-    },
-    {
-        id: 'romanian-deadlift',
-        name: 'Romanian Deadlift',
-        focus: 'lower_body',
-        primaryGoal: 'hypertrophy',
-        equipmentTags: ['barbell', 'dumbbells', 'kettlebells'],
-        prescription: { sets: '4', reps: '10-12', tempo: '3-0-1', rest: '90s' }
-    },
-    {
-        id: 'kettlebell-swing',
-        name: 'Kettlebell Swing',
         focus: 'conditioning',
-        primaryGoal: 'weight_loss',
-        equipmentTags: ['kettlebells'],
-        prescription: { sets: '5', reps: '20', rest: '45s' }
+        patterns: [
+            /cardio/,
+            /conditioning/,
+            /burpee/,
+            /jump(ing)?\s+jack/,
+            /mountain\s+climber/,
+            /sprint/,
+            /run/,
+            /row/,
+            /erg/,
+            /bike/,
+            /cycling/,
+            /jump\s*rope/,
+            /battle\s+rope/,
+            /skater/,
+            /high\s+knees/,
+            /lateral\s+shuffle/
+        ]
     },
     {
-        id: 'push-up',
-        name: 'Push-Up',
-        focus: 'upper_body',
-        primaryGoal: 'any',
-        equipmentTags: ['bodyweight'],
-        prescription: { sets: '3-4', reps: 'AMRAP -2', rest: '60s' }
-    },
-    {
-        id: 'dumbbell-bench-press',
-        name: 'Dumbbell Bench Press',
-        focus: 'upper_body',
-        primaryGoal: 'hypertrophy',
-        equipmentTags: ['dumbbells'],
-        prescription: { sets: '4', reps: '8-12', rest: '90s' }
-    },
-    {
-        id: 'barbell-bench-press',
-        name: 'Barbell Bench Press',
-        focus: 'upper_body',
-        primaryGoal: 'strength',
-        equipmentTags: ['barbell'],
-        prescription: { sets: '5', reps: '5', rest: '120s' }
-    },
-    {
-        id: 'bent-over-row',
-        name: 'Bent-Over Row',
-        focus: 'upper_body',
-        primaryGoal: 'any',
-        equipmentTags: ['barbell', 'dumbbells'],
-        prescription: { sets: '4', reps: '8-10', rest: '90s' }
-    },
-    {
-        id: 'trx-row',
-        name: 'TRX Row',
-        focus: 'upper_body',
-        primaryGoal: 'any',
-        equipmentTags: ['bodyweight'],
-        prescription: { sets: '3', reps: '12-15', rest: '45s' }
-    },
-    {
-        id: 'band-pull-apart',
-        name: 'Band Pull-Apart',
-        focus: 'upper_body',
-        primaryGoal: 'any',
-        equipmentTags: ['bands'],
-        prescription: { sets: '3', reps: '20', rest: '30s' }
-    },
-    {
-        id: 'dead-bug',
-        name: 'Dead Bug',
-        focus: 'core',
-        primaryGoal: 'any',
-        equipmentTags: ['bodyweight'],
-        prescription: { sets: '3', reps: '10 each side', rest: '30s' }
-    },
-    {
-        id: 'plank-hold',
-        name: 'Plank Hold',
-        focus: 'core',
-        primaryGoal: 'any',
-        equipmentTags: ['bodyweight'],
-        prescription: { sets: '3', duration: '45s', rest: '30s' }
-    },
-    {
-        id: 'hollow-body-hold',
-        name: 'Hollow Body Hold',
-        focus: 'core',
-        primaryGoal: 'any',
-        equipmentTags: ['bodyweight'],
-        prescription: { sets: '3', duration: '30s', rest: '30s' }
-    },
-    {
-        id: 'interval-sprints',
-        name: 'Interval Sprints',
-        focus: 'conditioning',
-        primaryGoal: 'endurance',
-        equipmentTags: ['cardio'],
-        prescription: { sets: '8', duration: '40s on / 20s off', notes: 'Use bike/rower/running.' }
-    },
-    {
-        id: 'tempo-run',
-        name: 'Tempo Run',
-        focus: 'conditioning',
-        primaryGoal: 'endurance',
-        equipmentTags: ['cardio'],
-        prescription: { duration: '25-35 min', notes: 'Steady state at moderate effort.' }
-    },
-    {
-        id: 'emom-circuit',
-        name: 'EMOM Circuit',
-        focus: 'conditioning',
-        primaryGoal: 'weight_loss',
-        equipmentTags: ['bodyweight', 'dumbbells'],
-        prescription: { duration: '20 min', notes: 'Alternate 3 moves every minute.' }
-    },
-    {
-        id: 'worlds-greatest-stretch',
-        name: 'Worlds Greatest Stretch',
         focus: 'mobility',
-        primaryGoal: 'any',
-        equipmentTags: ['mobility'],
-        prescription: { duration: '45s each side' }
+        patterns: [
+            /stretch/,
+            /mobility/,
+            /flexibility/,
+            /yoga/,
+            /opener/,
+            /dislocate/,
+            /thoracic/,
+            /pigeon/,
+            /cat-?cow/,
+            /rotation/,
+            /prayer/,
+            /foam\s+roll/,
+            /world'?s\s+greatest/
+        ]
     },
     {
-        id: 'cat-cow-flow',
-        name: 'Cat-Cow Flow',
-        focus: 'mobility',
-        primaryGoal: 'any',
-        equipmentTags: ['mobility'],
-        prescription: { duration: '60s' }
+        focus: 'core',
+        patterns: [
+            /core/,
+            /ab/,
+            /oblique/,
+            /plank/,
+            /hollow/,
+            /crunch/,
+            /sit[-\s]?up/,
+            /pallof/,
+            /anti-rotation/,
+            /dead\s+bug/,
+            /leg\s+raise/,
+            /flutter/,
+            /v-?up/,
+            /dragon\s+flag/
+        ]
+    },
+    {
+        focus: 'lower_body',
+        patterns: [
+            /lower/,
+            /leg/,
+            /glute/,
+            /quad/,
+            /hamstring/,
+            /calf/,
+            /hip/,
+            /thigh/,
+            /squat/,
+            /lunge/,
+            /hinge/,
+            /deadlift/,
+            /step[-\s]?up/,
+            /split\s+squat/,
+            /leg\s+press/,
+            /extension/,
+            /curl/,
+            /bridge/,
+            /thrust/
+        ]
+    },
+    {
+        focus: 'upper_body',
+        patterns: [
+            /upper/,
+            /chest/,
+            /shoulder/,
+            /deltoid/,
+            /tricep/,
+            /bicep/,
+            /back/,
+            /row/,
+            /press/,
+            /pull/,
+            /push-?up/,
+            /dip/,
+            /fly/,
+            /lat/,
+            /pec/,
+            /curl/,
+            /extension/,
+            /raise/,
+            /pullover/,
+            /face\s+pull/,
+            /chin[-\s]?up/,
+            /pull[-\s]?up/
+        ]
+    },
+    {
+        focus: 'full_body',
+        patterns: [/full\s+body/, /total\s+body/, /whole\s+body/, /complex/, /clean\s+and\s+press/]
     }
 ];
+function deriveFocusArea(record) {
+    const target = record.target_muscle_group?.toLowerCase() ?? '';
+    const name = record.exercise_name.toLowerCase();
+    const combined = `${target} ${name}`;
+    for (const rule of FOCUS_RULES) {
+        if (rule.patterns.some((pattern) => pattern.test(combined))) {
+            return rule.focus;
+        }
+    }
+    if (target.includes('lower')) {
+        return 'lower_body';
+    }
+    if (target.includes('upper')) {
+        return 'upper_body';
+    }
+    if (target.includes('core') || target.includes('ab')) {
+        return 'core';
+    }
+    if (target.includes('mobility') || target.includes('flexibility')) {
+        return 'mobility';
+    }
+    return 'full_body';
+}
+const EQUIPMENT_RULES = [
+    {
+        tag: 'bodyweight',
+        patterns: [/bodyweight/, /body\s*weight/, /none/, /no\s+equipment/, /floor/, /mat/]
+    },
+    {
+        tag: 'dumbbells',
+        patterns: [/dumbbell/, /db\b/]
+    },
+    {
+        tag: 'barbell',
+        patterns: [/barbell/, /bb\b/, /straight\s+bar/, /ez[-\s]?bar/, /trap\s+bar/, /oly\s+bar/]
+    },
+    {
+        tag: 'kettlebells',
+        patterns: [/kettlebell/, /kb\b/]
+    },
+    {
+        tag: 'machines',
+        patterns: [
+            /machine/,
+            /cable/,
+            /lever/,
+            /smith/,
+            /selectorized/,
+            /plate[-\s]?loaded/,
+            /pulley/,
+            /hammer\s+strength/,
+            /leg\s+press/,
+            /hack\s+squat/,
+            /sled/,
+            /bench/
+        ]
+    },
+    {
+        tag: 'bands',
+        patterns: [/band/, /resistance\s+band/, /mini[-\s]?band/, /tube/, /loop/]
+    },
+    {
+        tag: 'cardio',
+        patterns: [
+            /treadmill/,
+            /bike/,
+            /rower/,
+            /erg/,
+            /ski/,
+            /elliptical/,
+            /stair/,
+            /stepper/,
+            /assault/,
+            /airdyne/,
+            /versa/,
+            /jump\s*rope/,
+            /battle\s+rope/,
+            /sled/,
+            /sprint/
+        ]
+    },
+    {
+        tag: 'mobility',
+        patterns: [/foam/, /mobility/, /stretch/, /stick/, /roller/, /yoga/, /pilates/]
+    }
+];
+function deriveEquipmentTags(record, focus) {
+    const sourceValue = record.equipment?.toLowerCase() ?? '';
+    const tags = new Set();
+    const tokens = sourceValue
+        .split(/[,/]| and |\\+|;|\|/)
+        .map((token) => token.trim())
+        .filter(Boolean);
+    const textCandidates = tokens.length ? tokens : sourceValue ? [sourceValue] : [];
+    textCandidates.push(record.exercise_name.toLowerCase());
+    for (const rule of EQUIPMENT_RULES) {
+        if (textCandidates.some((text) => rule.patterns.some((pattern) => pattern.test(text)))) {
+            tags.add(rule.tag);
+        }
+    }
+    if (!tags.size) {
+        if (focus === 'conditioning') {
+            tags.add('cardio');
+        }
+        else if (focus === 'mobility') {
+            tags.add('mobility');
+        }
+    }
+    if (!tags.size) {
+        tags.add('bodyweight');
+    }
+    return Array.from(tags);
+}
+function derivePrimaryGoal(focus) {
+    if (focus === 'conditioning') {
+        return 'endurance';
+    }
+    if (focus === 'mobility') {
+        return 'general_fitness';
+    }
+    return 'any';
+}
+const DEFAULT_PRESCRIPTIONS = {
+    full_body: { sets: '3', reps: '8-12', rest: '90s' },
+    upper_body: { sets: '4', reps: '8-12', rest: '90s' },
+    lower_body: { sets: '4', reps: '8-12', rest: '90s' },
+    core: { sets: '3', reps: '12-15', rest: '45s' },
+    conditioning: { duration: '3 rounds of 60s work / 30s rest', rest: '60s' },
+    mobility: { duration: '2-3 min flow', notes: 'Move smoothly and breathe through each position.' }
+};
+function buildPrescription(focus, targetGroup) {
+    const base = { ...DEFAULT_PRESCRIPTIONS[focus] };
+    if (targetGroup && targetGroup.trim().length > 0) {
+        base.notes = base.notes
+            ? `${base.notes} Target: ${targetGroup}.`
+            : `Target: ${targetGroup}.`;
+    }
+    return base;
+}
+const exerciseLibrary = rawExerciseRecords.map((record) => {
+    const name = record.exercise_name.trim();
+    const focus = deriveFocusArea(record);
+    const targetGroup = record.target_muscle_group?.trim() || undefined;
+    const equipmentTags = deriveEquipmentTags(record, focus);
+    const primaryGoal = derivePrimaryGoal(focus);
+    return {
+        id: uniqueExerciseId(name),
+        name,
+        focus,
+        primaryGoal,
+        equipmentTags,
+        targetMuscleGroup: targetGroup,
+        equipmentDetail: record.equipment?.trim() || undefined,
+        media: {
+            imageUrl: record.larg_img_1?.trim() || undefined,
+            videoUrl: record.video_src?.trim() || undefined
+        },
+        prescription: buildPrescription(focus, targetGroup)
+    };
+});
 const EXERCISES_BY_ID = new Map(exerciseLibrary.map((exercise) => [exercise.id, exercise]));
 function normalizeEquipment(input) {
     const normalized = new Set();
@@ -518,6 +620,24 @@ function scoreExercisesForCandidate(options) {
                 }
             });
         }
+        if (normalizedQuery.length) {
+            const targetGroup = exercise.targetMuscleGroup?.toLowerCase() ?? '';
+            const equipmentDetail = exercise.equipmentDetail?.toLowerCase() ?? '';
+            if (targetGroup.includes(normalizedQuery)) {
+                score += 3;
+            }
+            if (equipmentDetail.includes(normalizedQuery)) {
+                score += 1;
+            }
+            queryTokens.forEach((token) => {
+                if (token.length > 1 && targetGroup.includes(token)) {
+                    score += 1;
+                }
+                if (token.length > 1 && equipmentDetail.includes(token)) {
+                    score += 1;
+                }
+            });
+        }
         return { exercise, score };
     });
     scored.sort((a, b) => {
@@ -532,6 +652,10 @@ function scoreExercisesForCandidate(options) {
         focusArea: exercise.focus,
         primaryGoal: exercise.primaryGoal,
         equipmentTags: exercise.equipmentTags,
+        targetMuscleGroup: exercise.targetMuscleGroup,
+        equipmentDetail: exercise.equipmentDetail,
+        imageUrl: exercise.media?.imageUrl,
+        videoUrl: exercise.media?.videoUrl,
         score
     }));
 }
