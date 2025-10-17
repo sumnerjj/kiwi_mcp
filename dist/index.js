@@ -718,20 +718,24 @@ function optionalFinisher(request, focus, equipment, preferredSelector) {
 function buildSchedule(request, preferredSelector) {
     const templates = buildSessionTemplates(request);
     const equipment = normalizeEquipment(request);
-    return templates.map((template, index) => {
-        const warmup = warmupForFocus(template.focusArea, request.experienceLevel);
-        const mainBlock = createSessionBlock(template.focusArea, request.primaryGoal, equipment, request, preferredSelector);
-        const finisher = optionalFinisher(request, template.focusArea, equipment, preferredSelector);
-        const blocks = finisher ? [mainBlock, finisher] : [mainBlock];
-        return {
-            day: `Session ${index + 1}`,
+    const template = templates[0];
+    if (!template) {
+        return [];
+    }
+    const warmup = warmupForFocus(template.focusArea, request.experienceLevel);
+    const mainBlock = createSessionBlock(template.focusArea, request.primaryGoal, equipment, request, preferredSelector);
+    const finisher = optionalFinisher(request, template.focusArea, equipment, preferredSelector);
+    const blocks = finisher ? [mainBlock, finisher] : [mainBlock];
+    return [
+        {
+            day: 'Session 1',
             focus: template.focus,
             warmup,
             blocks,
             cooldown: cooldownForFocus(template.focusArea),
             notes: buildSessionNotes(template.focusArea, request)
-        };
-    });
+        }
+    ];
 }
 function buildSessionNotes(focus, request) {
     const emphasis = {
@@ -1228,7 +1232,7 @@ server.registerResource('kiwi-workout-widget', WORKOUT_WIDGET_URI, {
 }));
 server.registerTool('generate-workout', {
     title: 'Generate Workout Plan',
-    description: 'Step 2: build a multi-session workout plan using the canonical exercises selected after calling exercise-lookup.',
+    description: 'Step 2: build a single-session workout plan using the canonical exercises selected after calling exercise-lookup.',
     inputSchema: workoutRequestShape,
     outputSchema: workoutPlanShape,
     annotations: {

@@ -940,29 +940,34 @@ function buildSchedule(
 ): WorkoutPlan['schedule'] {
   const templates = buildSessionTemplates(request);
   const equipment = normalizeEquipment(request);
+  const template = templates[0];
 
-  return templates.map((template, index) => {
-    const warmup = warmupForFocus(template.focusArea, request.experienceLevel);
-    const mainBlock = createSessionBlock(
-      template.focusArea,
-      request.primaryGoal,
-      equipment,
-      request,
-      preferredSelector
-    );
-    const finisher = optionalFinisher(request, template.focusArea, equipment, preferredSelector);
+  if (!template) {
+    return [];
+  }
 
-    const blocks = finisher ? [mainBlock, finisher] : [mainBlock];
+  const warmup = warmupForFocus(template.focusArea, request.experienceLevel);
+  const mainBlock = createSessionBlock(
+    template.focusArea,
+    request.primaryGoal,
+    equipment,
+    request,
+    preferredSelector
+  );
+  const finisher = optionalFinisher(request, template.focusArea, equipment, preferredSelector);
 
-    return {
-      day: `Session ${index + 1}`,
+  const blocks = finisher ? [mainBlock, finisher] : [mainBlock];
+
+  return [
+    {
+      day: 'Session 1',
       focus: template.focus,
       warmup,
       blocks,
       cooldown: cooldownForFocus(template.focusArea),
       notes: buildSessionNotes(template.focusArea, request)
-    };
-  });
+    }
+  ];
 }
 
 function buildSessionNotes(focus: FocusArea, request: WorkoutRequest): string {
@@ -1500,7 +1505,7 @@ server.registerTool(
   {
     title: 'Generate Workout Plan',
     description:
-      'Step 2: build a multi-session workout plan using the canonical exercises selected after calling exercise-lookup.',
+      'Step 2: build a single-session workout plan using the canonical exercises selected after calling exercise-lookup.',
     inputSchema: workoutRequestShape,
     outputSchema: workoutPlanShape,
     annotations: {
