@@ -1704,7 +1704,7 @@ const WORKOUT_WIDGET_HTML = `
     }
 
     if (!plan) {
-      renderEmpty("Ask Kiwi Fitness to generate a workout plan to see the details here.");
+      renderEmpty("Loading workout plan...");
       return;
     }
 
