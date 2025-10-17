@@ -1420,6 +1420,12 @@ server.registerTool(
   },
   async (input) => {
     const params = exerciseLookupInputSchema.parse(input);
+    console.log('[exercise-lookup] request', {
+      candidates: params.candidates.length,
+      fallbackFocusAreas: params.fallbackFocusAreas,
+      fallbackPrimaryGoal: params.fallbackPrimaryGoal,
+      fallbackEquipment: params.fallbackEquipment
+    });
     const result = lookupExercises(params);
 
     const lines: string[] = [];
@@ -1446,6 +1452,13 @@ server.registerTool(
       lines.length > 0
         ? ['Canonical exercises available for this request:', ...lines].join('\n')
         : 'No matching exercises found with the provided candidates. Consider broadening the list or relaxing constraints.';
+
+    const totalMatches = result.candidates.reduce((count, candidate) => count + candidate.matches.length, 0);
+    console.log('[exercise-lookup] response', {
+      candidatesWithMatches: result.candidates.filter((candidate) => candidate.matches.length > 0).length,
+      totalMatches,
+      unmatched: result.unmatched
+    });
 
     return {
       content: [
@@ -1499,7 +1512,21 @@ server.registerTool(
   },
   async (input) => {
     const parsed = workoutRequestSchema.parse(input);
+    console.log('[generate-workout] request', {
+      goal: parsed.primaryGoal,
+      experience: parsed.experienceLevel,
+      sessionsPerWeek: parsed.sessionsPerWeek,
+      selectedExercises: parsed.selectedExercises.length
+    });
     const plan = generatePlan(parsed);
+    const exerciseCount = plan.schedule.reduce(
+      (total, session) => total + session.blocks.reduce((blockTotal, block) => blockTotal + block.exercises.length, 0),
+      0
+    );
+    console.log('[generate-workout] response', {
+      sessions: plan.schedule.length,
+      totalExercises: exerciseCount
+    });
 
     return {
       content: [
