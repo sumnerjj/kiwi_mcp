@@ -4,6 +4,8 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 import express from 'express';
 import exerciseList from './exercise_list.json' with { type: 'json' };
+import equipmentEnum from './equipment_enum.json' with { type: 'json' };
+import targetMuscleGroupsEnum from './target_muscle_group_enum.json' with { type: 'json' };
 
 type EquipmentTag =
   | 'bodyweight'
