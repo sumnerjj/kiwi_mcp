@@ -1426,6 +1426,7 @@ server.registerTool(
       fallbackPrimaryGoal: params.fallbackPrimaryGoal,
       fallbackEquipment: params.fallbackEquipment
     });
+    console.log('[exercise-lookup] request payload', JSON.stringify(params, null, 2));
     const result = lookupExercises(params);
 
     const lines: string[] = [];
@@ -1459,6 +1460,7 @@ server.registerTool(
       totalMatches,
       unmatched: result.unmatched
     });
+    console.log('[exercise-lookup] response payload', JSON.stringify(result, null, 2));
 
     return {
       content: [
@@ -1518,6 +1520,7 @@ server.registerTool(
       sessionsPerWeek: parsed.sessionsPerWeek,
       selectedExercises: parsed.selectedExercises.length
     });
+    console.log('[generate-workout] request payload', JSON.stringify(parsed, null, 2));
     const plan = generatePlan(parsed);
     const exerciseCount = plan.schedule.reduce(
       (total, session) => total + session.blocks.reduce((blockTotal, block) => blockTotal + block.exercises.length, 0),
@@ -1527,6 +1530,7 @@ server.registerTool(
       sessions: plan.schedule.length,
       totalExercises: exerciseCount
     });
+    console.log('[generate-workout] response payload', JSON.stringify(plan, null, 2));
 
     return {
       content: [
