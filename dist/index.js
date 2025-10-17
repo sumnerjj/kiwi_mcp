@@ -1162,6 +1162,10 @@ server.registerTool('exercise-lookup', {
     outputSchema: exerciseLookupResultShape,
     annotations: {
         readOnlyHint: true
+    },
+    _meta: {
+        'openai/toolInvocation/invoking': 'Looking up exercises…',
+        'openai/toolInvocation/invoked': 'Found exercises.'
     }
 }, async (input) => {
     const params = exerciseLookupInputSchema.parse(input);
