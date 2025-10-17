@@ -85,7 +85,8 @@ const exerciseShape = z.object({
     duration: z.string().optional(),
     tempo: z.string().optional(),
     rest: z.string().optional(),
-    notes: z.string().optional()
+    notes: z.string().optional(),
+    imageUrl: z.string().url().optional()
 });
 const sessionBlockShape = z.object({
     title: z.string(),
@@ -609,6 +610,44 @@ function selectExercises(focusArea, primaryGoal, equipment, count, preferredSele
     }
     return selection;
 }
+function ensureExercisesHaveImages(exercises, focus, count, equipment) {
+    const withImages = exercises.filter((exercise) => Boolean(exercise.media?.imageUrl));
+    if (withImages.length >= count) {
+        return withImages.slice(0, count);
+    }
+    const needed = count - withImages.length;
+    const candidates = exerciseLibrary.filter((exercise) => {
+        if (!exercise.media?.imageUrl) {
+            return false;
+        }
+        if (withImages.some((existing) => existing.id === exercise.id)) {
+            return false;
+        }
+        if (exercise.focus !== focus) {
+            return false;
+        }
+        if (!exercise.equipmentTags.some((tag) => equipment.has(tag))) {
+            return false;
+        }
+        return true;
+    });
+    const extras = [];
+    candidates.slice(0, needed).forEach((candidate) => extras.push(candidate));
+    if (withImages.length + extras.length < count) {
+        exerciseLibrary
+            .filter((exercise) => exercise.media?.imageUrl &&
+            !withImages.some((existing) => existing.id === exercise.id) &&
+            !extras.some((existing) => existing.id === exercise.id))
+            .some((exercise) => {
+            if (withImages.length + extras.length >= count) {
+                return true;
+            }
+            extras.push(exercise);
+            return false;
+        });
+    }
+    return [...withImages, ...extras].slice(0, count);
+}
 const GLOBAL_BUCKET_KEY = '__global__';
 function createPreferredExerciseSelector(selectedExercises) {
     if (!selectedExercises || selectedExercises.length === 0) {
@@ -907,7 +946,8 @@ function cooldownForFocus(focusArea) {
     ];
 }
 function createSessionBlock(focus, goal, equipment, request, preferredSelector, planPreferences) {
-    const anchorExercises = selectExercises(focus, goal, equipment, 3, preferredSelector, planPreferences);
+    const anchorExercises = selectExercises(focus, goal, equipment, 6, preferredSelector, planPreferences);
+    const exercisesWithImages = ensureExercisesHaveImages(anchorExercises, focus, 6, equipment);
     const blockTitle = goal === 'strength'
         ? 'Main Strength Work'
         : goal === 'hypertrophy'
@@ -922,11 +962,12 @@ function createSessionBlock(focus, goal, equipment, request, preferredSelector, 
         : focus === 'mobility'
             ? 'Move smoothly and focus on breath-led range of motion.'
             : 'Progress loads or difficulty weekly when technique feels solid.';
-    const exercises = anchorExercises.map((exercise) => ({
+    const exercises = exercisesWithImages.map((exercise) => ({
         id: exercise.id,
         name: exercise.name,
         ...exercise.prescription,
-        notes: combineNotes(exercise.prescription.notes, request.injuriesOrLimitations)
+        notes: combineNotes(exercise.prescription.notes, request.injuriesOrLimitations),
+        imageUrl: exercise.media?.imageUrl
     }));
     return {
         title: blockTitle,
@@ -945,25 +986,7 @@ function combineNotes(baseNotes, limitations) {
     return cautionNote;
 }
 function optionalFinisher(request, focus, equipment, preferredSelector, planPreferences) {
-    if (focus === 'mobility') {
-        return undefined;
-    }
-    if (request.sessionLengthMinutes < 40) {
-        return undefined;
-    }
-    const conditioningExercise = selectExercises('conditioning', request.primaryGoal, equipment, 1, preferredSelector, planPreferences)[0];
-    return {
-        title: 'Finisher (Optional)',
-        guidance: 'Use this only if you feel fresh. Stop with 2-3 reps in reserve.',
-        exercises: [
-            {
-                id: conditioningExercise.id,
-                name: conditioningExercise.name,
-                ...conditioningExercise.prescription,
-                notes: combineNotes(conditioningExercise.prescription.notes, request.injuriesOrLimitations)
-            }
-        ]
-    };
+    return undefined;
 }
 function buildSchedule(request, preferredSelector) {
     const templates = buildSessionTemplates(request);
@@ -1151,9 +1174,10 @@ const WORKOUT_WIDGET_HTML = `
   }
 
   .exercise-item {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
+    display: grid;
+    grid-template-columns: minmax(96px, 110px) 1fr;
+    gap: 0.75rem;
+    align-items: start;
   }
 
   .exercise-name {
@@ -1168,6 +1192,21 @@ const WORKOUT_WIDGET_HTML = `
   .exercise-notes {
     font-size: 0.85rem;
     opacity: 0.75;
+  }
+
+  .exercise-media img {
+    width: 100%;
+    max-width: 110px;
+    border-radius: 10px;
+    object-fit: cover;
+    aspect-ratio: 1 / 1;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .exercise-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
   }
 
   .guidance-card {
@@ -1285,7 +1324,18 @@ const WORKOUT_WIDGET_HTML = `
 
     exercises.forEach((exercise) => {
       const item = create("li", "exercise-item");
-      item.appendChild(create("span", "exercise-name", exercise.name || "Exercise"));
+      if (exercise.imageUrl) {
+        const media = create("div", "exercise-media");
+        const img = document.createElement("img");
+        img.src = exercise.imageUrl;
+        img.alt = exercise.name ? exercise.name + ' demonstration' : 'Exercise demo';
+        img.loading = 'lazy';
+        media.appendChild(img);
+        item.appendChild(media);
+      }
+
+      const content = create("div", "exercise-content");
+      content.appendChild(create("span", "exercise-name", exercise.name || "Exercise"));
 
       const detailParts = [];
       if (exercise.sets) detailParts.push(exercise.sets + " sets");
@@ -1295,12 +1345,14 @@ const WORKOUT_WIDGET_HTML = `
       if (exercise.rest) detailParts.push("rest " + exercise.rest);
 
       if (detailParts.length) {
-        item.appendChild(create("span", "exercise-details", detailParts.join(" · ")));
+        content.appendChild(create("span", "exercise-details", detailParts.join(" · ")));
       }
 
       if (exercise.notes) {
-        item.appendChild(create("span", "exercise-notes", exercise.notes));
+        content.appendChild(create("span", "exercise-notes", exercise.notes));
       }
+
+      item.appendChild(content);
 
       list.appendChild(item);
     });
