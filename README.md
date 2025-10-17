@@ -50,6 +50,21 @@ npm run dev
 3. Restart ChatGPT (or your MCP-compatible client) so it can pick up the new server.
 4. Use the `generate-workout` tool from the Kiwi Fitness app to create workouts.
 
+## HTTP Deployment
+
+Set the environment variable `MCP_TRANSPORT=http` to expose the Streamable HTTP endpoint. The server listens on `PORT` (defaults to `8080`) and provides:
+
+- `GET /health` – readiness + version probe.
+- `POST /mcp` – Streamable HTTP MCP endpoint compatible with ChatGPT Apps.
+
+Example runtime command:
+
+```bash
+PORT=8080 MCP_TRANSPORT=http node dist/index.js
+```
+
+The Fly.io deployment included in this repo uses these environment variables automatically.
+
 ## Tool Interface
 
 The `generate-workout` tool accepts the following parameters:

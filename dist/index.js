@@ -1,6 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
+import express from 'express';
 const workoutRequestShape = {
     experienceLevel: z
         .enum(['beginner', 'intermediate', 'advanced'])
@@ -491,9 +493,11 @@ function generatePlan(request) {
         guidance: craftGuidance(request)
     };
 }
+const SERVER_NAME = 'kiwi-fitness';
+const SERVER_VERSION = '1.0.0';
 const server = new McpServer({
-    name: 'kiwi-fitness',
-    version: '1.0.0',
+    name: SERVER_NAME,
+    version: SERVER_VERSION,
     description: 'Generates structured, personalized workout programs for Kiwi Fitness.'
 });
 server.registerTool('generate-workout', {
@@ -559,10 +563,48 @@ function renderPlanAsMarkdown(plan) {
     }
     return lines.join('\n');
 }
-async function main() {
+async function startStdio() {
     const transport = new StdioServerTransport();
     await server.connect(transport);
     console.error('Kiwi Fitness MCP server ready (stdio).');
+}
+function startHttp() {
+    const app = express();
+    const port = Number.parseInt(process.env.PORT ?? '8080', 10);
+    app.use(express.json({ limit: '1mb' }));
+    app.get('/health', (_req, res) => {
+        res.status(200).json({ status: 'ok', name: SERVER_NAME, version: SERVER_VERSION });
+    });
+    app.post('/mcp', async (req, res) => {
+        const transport = new StreamableHTTPServerTransport({
+            sessionIdGenerator: undefined,
+            enableJsonResponse: true
+        });
+        res.on('close', () => {
+            void transport.close();
+        });
+        try {
+            await server.connect(transport);
+            await transport.handleRequest(req, res, req.body);
+        }
+        catch (error) {
+            console.error('Failed to handle MCP request:', error);
+            if (!res.headersSent) {
+                res.status(500).json({ error: 'Kiwi Fitness MCP server encountered an error.' });
+            }
+        }
+    });
+    app.listen(port, () => {
+        console.error(`Kiwi Fitness MCP server ready (http) on port ${port}.`);
+    });
+}
+async function main() {
+    const transportMode = process.env.MCP_TRANSPORT ?? 'stdio';
+    if (transportMode === 'http') {
+        startHttp();
+        return;
+    }
+    await startStdio();
 }
 void main().catch((error) => {
     console.error('Kiwi Fitness MCP server failed to start:', error);
