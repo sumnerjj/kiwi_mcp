@@ -889,6 +889,9 @@ server.registerTool('generate-workout', {
     description: 'Build a multi-session workout plan based on user preferences and context.',
     inputSchema: workoutRequestShape,
     outputSchema: workoutPlanShape,
+    annotations: {
+        readOnlyHint: true
+    },
     _meta: {
         'openai/outputTemplate': WORKOUT_WIDGET_URI,
         'openai/toolInvocation/invoking': 'Generating your Kiwi Fitness plan…',
