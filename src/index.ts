@@ -276,8 +276,8 @@ type SessionTemplate = {
 
 const EQUIPMENT_KEYWORDS: Record<EquipmentTag, string[]> = {
   bodyweight: ['bodyweight', 'body weight', 'no equipment', 'none', 'calisthenics', 'assisted', 'self-assisted'],
-  dumbbells: ['dumbbell', 'dumbbells', 'db'],
-  barbell: ['barbell', 'bb', 'olympic bar', 'trap bar', 'ez bar'],
+  dumbbells: ['dumbbell', 'dumbbells'],
+  barbell: ['barbell', 'olympic bar', 'trap bar', 'ez bar'],
   kettlebells: ['kettlebell', 'kb'],
   machines: ['machine', 'gym', 'cable', 'lever', 'smith', 'sled', 'selectorized', 'plate loaded', 'hack squat', 'hammer strength'],
   bands: ['band', 'resistance band', 'mini band', 'loop band'],
@@ -833,27 +833,57 @@ function ensureExercisesHaveImages(
     return true;
   });
 
-  const extras: ExerciseOption[] = [];
-  candidates.slice(0, needed).forEach((candidate) => extras.push(candidate));
+  const extras: ExerciseOption[] = candidates.slice(0, needed);
 
-  if (withImages.length + extras.length < count) {
-    exerciseLibrary
-      .filter(
-        (exercise) =>
-          exercise.media?.imageUrl &&
-          !withImages.some((existing) => existing.id === exercise.id) &&
-          !extras.some((existing) => existing.id === exercise.id)
-      )
-      .some((exercise) => {
-        if (withImages.length + extras.length >= count) {
-          return true;
-        }
-        extras.push(exercise);
-        return false;
-      });
+  if (withImages.length + extras.length >= count) {
+    return [...withImages, ...extras].slice(0, count);
   }
 
-  return [...withImages, ...extras].slice(0, count);
+  const remainingNeeded = count - (withImages.length + extras.length);
+
+  const focusMatches = exerciseLibrary.filter((exercise) => {
+    if (!exercise.media?.imageUrl) {
+      return false;
+    }
+    if (exercise.focus !== focus) {
+      return false;
+    }
+    if (withImages.some((existing) => existing.id === exercise.id)) {
+      return false;
+    }
+    if (extras.some((existing) => existing.id === exercise.id)) {
+      return false;
+    }
+    return true;
+  });
+
+  const fallbackExtras = focusMatches.slice(0, remainingNeeded);
+
+  if (withImages.length + extras.length + fallbackExtras.length >= count) {
+    return [...withImages, ...extras, ...fallbackExtras].slice(0, count);
+  }
+
+  const finalNeeded = count - (withImages.length + extras.length + fallbackExtras.length);
+
+  const anyImage = exerciseLibrary.filter((exercise) => {
+    if (!exercise.media?.imageUrl) {
+      return false;
+    }
+    if (withImages.some((existing) => existing.id === exercise.id)) {
+      return false;
+    }
+    if (extras.some((existing) => existing.id === exercise.id)) {
+      return false;
+    }
+    if (fallbackExtras.some((existing) => existing.id === exercise.id)) {
+      return false;
+    }
+    return true;
+  });
+
+  const finalExtras = anyImage.slice(0, finalNeeded);
+
+  return [...withImages, ...extras, ...fallbackExtras, ...finalExtras].slice(0, count);
 }
 
 type SelectedExerciseInput = z.infer<typeof selectedExerciseInputShape>;
