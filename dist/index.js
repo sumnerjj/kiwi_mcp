@@ -585,12 +585,25 @@ function selectExercises(focusArea, primaryGoal, equipment, count, preferredSele
         return exercise.equipmentTags.some((tag) => equipment.has(tag));
     });
     const fallback = exerciseLibrary.filter((exercise) => exercise.focus === focusArea);
+    const equipmentFallback = exerciseLibrary.filter((exercise) => exercise.equipmentTags.some((tag) => equipment.has(tag)));
     const preferred = preferredSelector ? preferredSelector(focusArea, count) : [];
     const selection = preferred.slice(0, count);
     if (selection.length >= count) {
         return selection;
     }
-    const availableBase = matches.length > 0 ? matches : fallback;
+    let availableBase;
+    if (matches.length > 0) {
+        availableBase = matches;
+    }
+    else if (equipmentFallback.length > 0) {
+        availableBase = equipmentFallback;
+    }
+    else if (fallback.length > 0) {
+        availableBase = fallback;
+    }
+    else {
+        availableBase = exerciseLibrary;
+    }
     const available = availableBase.length > 0 ? availableBase : exerciseLibrary;
     const prioritized = available
         .slice()

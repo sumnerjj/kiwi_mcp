@@ -773,6 +773,9 @@ function selectExercises(
   });
 
   const fallback = exerciseLibrary.filter((exercise) => exercise.focus === focusArea);
+  const equipmentFallback = exerciseLibrary.filter((exercise) =>
+    exercise.equipmentTags.some((tag) => equipment.has(tag))
+  );
 
   const preferred = preferredSelector ? preferredSelector(focusArea, count) : [];
   const selection: ExerciseOption[] = preferred.slice(0, count);
@@ -781,7 +784,18 @@ function selectExercises(
     return selection;
   }
 
-  const availableBase = matches.length > 0 ? matches : fallback;
+  let availableBase: ExerciseOption[];
+
+  if (matches.length > 0) {
+    availableBase = matches;
+  } else if (equipmentFallback.length > 0) {
+    availableBase = equipmentFallback;
+  } else if (fallback.length > 0) {
+    availableBase = fallback;
+  } else {
+    availableBase = exerciseLibrary;
+  }
+
   const available = availableBase.length > 0 ? availableBase : exerciseLibrary;
   const prioritized = available
     .slice()
