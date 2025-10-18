@@ -130,6 +130,16 @@ npm run search -- "dumbbell hip thrust"
 
 Use `--limit`, `--goal`, `--focus`, `--equipment`, or `--target` to experiment with filters. Pass `--show-canon` to list the canonical equipment and muscle-group strings exposed through the MCP resources.
 
+### HTML Preview
+
+Generate a static preview of the widget with:
+
+```bash
+npm run preview
+```
+
+Then open `preview/workout-preview.html` in a browser to see how the template renders with a representative sample plan.
+
 ### Versioning & Caching
 
 ChatGPT caches widget templates and resource payloads aggressively. Whenever you ship a breaking change to the workout HTML (or any resource the client downloads), register it under a **new URI**—for example, bump `ui://kiwi/workout-plan-v1.html` to `…v2.html` and update the corresponding tool metadata in the same deploy. Apply the same pattern to canonical data resources (equipment, muscle groups, etc.) by publishing `…v2.json`, then referencing the new URIs in your instructions. This keeps old sessions functioning while guaranteeing that fresh conversations load the latest assets instead of stale cached versions.
