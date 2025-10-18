@@ -804,6 +804,20 @@ function selectExercises(
   return selection;
 }
 
+function uniqueExercises(exercises: ExerciseOption[]): ExerciseOption[] {
+  const seen = new Set<string>();
+  const unique: ExerciseOption[] = [];
+
+  exercises.forEach((exercise) => {
+    if (!seen.has(exercise.id)) {
+      seen.add(exercise.id);
+      unique.push(exercise);
+    }
+  });
+
+  return unique;
+}
+
 function ensureExercisesHaveImages(
   exercises: ExerciseOption[],
   focus: FocusArea,
@@ -1297,10 +1311,30 @@ function createSessionBlock(
   equipment: Set<EquipmentTag>,
   request: WorkoutRequest,
   preferredSelector?: PreferredExerciseSelector,
-  planPreferences?: PlanPreferences
+  planPreferences?: PlanPreferences,
+  forcedExercises?: ExerciseOption[]
 ) {
-  const anchorExercises = selectExercises(focus, goal, equipment, 6, preferredSelector, planPreferences);
-  const exercisesWithImages = ensureExercisesHaveImages(anchorExercises, focus, 6, equipment);
+  const forced = forcedExercises ? uniqueExercises(forcedExercises) : [];
+  const baseCount = Math.max(6, forced.length);
+  const forcedIds = new Set(forced.map((exercise) => exercise.id));
+
+  let anchorExercises: ExerciseOption[];
+
+  if (forced.length > 0) {
+    anchorExercises = [...forced];
+
+    if (anchorExercises.length < baseCount) {
+      const needed = baseCount - anchorExercises.length;
+      const fillers = selectExercises(focus, goal, equipment, needed, preferredSelector, planPreferences).filter(
+        (exercise) => !forcedIds.has(exercise.id)
+      );
+      anchorExercises = [...anchorExercises, ...fillers];
+    }
+  } else {
+    anchorExercises = selectExercises(focus, goal, equipment, baseCount, preferredSelector, planPreferences);
+  }
+
+  const exercisesWithImages = ensureExercisesHaveImages(anchorExercises, focus, baseCount, equipment);
 
   const blockTitle =
     goal === 'strength'
@@ -1364,7 +1398,8 @@ function optionalFinisher(
 
 function buildSchedule(
   request: WorkoutRequest,
-  preferredSelector?: PreferredExerciseSelector
+  preferredSelector?: PreferredExerciseSelector,
+  forcedExercises?: ExerciseOption[]
 ): WorkoutPlan['schedule'] {
   const templates = buildSessionTemplates(request);
   const equipment = normalizeEquipment(request);
@@ -1375,27 +1410,43 @@ function buildSchedule(
     return [];
   }
 
-  const warmup = warmupForFocus(template.focusArea, request.experienceLevel);
+  const forced = forcedExercises ? uniqueExercises(forcedExercises) : [];
+
+  const sessionTemplate = forced.length
+    ? {
+        focus: forced.length > 0 ? 'Custom Requested Session' : template.focus,
+        focusArea: 'full_body' as FocusArea
+      }
+    : template;
+
+  const warmup = warmupForFocus(sessionTemplate.focusArea, request.experienceLevel);
   const mainBlock = createSessionBlock(
-    template.focusArea,
+    sessionTemplate.focusArea,
     request.primaryGoal,
     equipment,
     request,
     preferredSelector,
+    planPreferences,
+    forced
+  );
+  const finisher = optionalFinisher(
+    request,
+    sessionTemplate.focusArea,
+    equipment,
+    preferredSelector,
     planPreferences
   );
-  const finisher = optionalFinisher(request, template.focusArea, equipment, preferredSelector, planPreferences);
 
   const blocks = finisher ? [mainBlock, finisher] : [mainBlock];
 
   return [
     {
       day: 'Session 1',
-      focus: template.focus,
+      focus: sessionTemplate.focus,
       warmup,
       blocks,
-      cooldown: cooldownForFocus(template.focusArea),
-      notes: buildSessionNotes(template.focusArea, request)
+      cooldown: cooldownForFocus(sessionTemplate.focusArea),
+      notes: buildSessionNotes(sessionTemplate.focusArea, request)
     }
   ];
 }
@@ -1440,7 +1491,7 @@ function craftGuidance(request: WorkoutRequest): string[] {
 
 function generatePlan(request: WorkoutRequest, preferredExercises?: ExerciseOption[]): WorkoutPlan {
   const preferredSelector = createPreferredExerciseSelector(preferredExercises);
-  const schedule = buildSchedule(request, preferredSelector);
+  const schedule = buildSchedule(request, preferredSelector, preferredExercises);
 
   const summary = `Goal: ${request.primaryGoal.replace('_', ' ')} | Experience: ${request.experienceLevel} | Sessions/week: ${request.sessionsPerWeek}`;
 
