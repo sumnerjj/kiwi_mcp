@@ -77,7 +77,7 @@ export const WORKOUT_WIDGET_HTML = `
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0;
   }
 
   .exercise-item {
@@ -85,6 +85,7 @@ export const WORKOUT_WIDGET_HTML = `
     grid-template-columns: minmax(96px, 110px) 1fr;
     gap: 0.75rem;
     align-items: start;
+    padding: 0.75rem 0;
   }
 
   .exercise-name {
@@ -116,6 +117,10 @@ export const WORKOUT_WIDGET_HTML = `
     gap: 0.25rem;
   }
 
+  .exercise-item + .exercise-item {
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
   .empty-state {
     font-size: 0.95rem;
     text-align: center;
@@ -126,6 +131,10 @@ export const WORKOUT_WIDGET_HTML = `
   }
 
   @media (prefers-color-scheme: dark) {
+    .exercise-item + .exercise-item {
+      border-top-color: rgba(255, 255, 255, 0.12);
+    }
+
     .empty-state {
       border-color: rgba(255, 255, 255, 0.2);
       background: rgba(25, 25, 25, 0.6);
