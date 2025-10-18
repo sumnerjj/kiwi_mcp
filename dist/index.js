@@ -490,7 +490,6 @@ const POPULAR_EXERCISE_IDS = new Set([
     'single-arm-row',
     'seated-cable-row',
     't-bar-row',
-    'inverted-row',
     'landmine-row',
     'hammer-curl',
     'barbell-curl',
