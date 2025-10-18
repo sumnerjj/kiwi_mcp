@@ -49,17 +49,17 @@ export const WORKOUT_WIDGET_HTML = `
   }
 
   .session-card {
-    border-radius: 12px;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    padding: 1rem;
-    background: rgba(255, 255, 255, 0.65);
+    padding: 1rem 0;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .session-card {
-      border-color: rgba(255, 255, 255, 0.12);
-      background: rgba(25, 25, 25, 0.85);
-    }
+  .session-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .session-section + .session-section {
+    margin-top: 1.25rem;
   }
 
   .section-title {
