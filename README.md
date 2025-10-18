@@ -1,6 +1,6 @@
 # Kiwi Fitness MCP Server
 
-Kiwi Fitness is a Model Context Protocol (MCP) server that generates customized multi-session workout programs for the Kiwi Fitness ChatGPT app. The server exposes a single tool, `generate-workout`, which accepts user preferences (experience, goals, equipment, and limitations) and returns a structured training plan ready for presentation inside ChatGPT.
+Kiwi Fitness is a Model Context Protocol (MCP) server that generates customized single-session workout plans for the Kiwi Fitness ChatGPT app. The server exposes a single tool, `generate-workout`, which accepts user preferences (experience, goals, equipment, and limitations) **and** a list of six desired exercise names, then returns a structured plan ready for presentation inside ChatGPT.
 
 ## Prerequisites
 
@@ -76,10 +76,13 @@ The `generate-workout` tool accepts the following parameters:
 | `sessionsPerWeek` | `number` (1-7) | Target training frequency. |
 | `sessionLengthMinutes` | `number` (20-120) | Desired session duration. |
 | `availableEquipment` | `string[]` | Free-form list describing equipment (e.g., `"dumbbells"`, `"resistance bands"`). |
+| `preferredEquipmentOptions` | `string[]` | Canonical equipment strings (see `kiwi-equipment-options`) to prioritise when matching exercises. |
+| `targetMuscleGroups` | `string[]` | Canonical muscle group strings (see `kiwi-target-muscle-groups`) to emphasise across the plan. |
 | `preferredFocusAreas` | array of enums (`full_body`, `upper_body`, `lower_body`, `core`, `conditioning`, `mobility`) | Optional emphasis areas to distribute across the week. |
 | `injuriesOrLimitations` | `string[]` | Movements or body parts to protect. |
 | `workoutLocation` | enum (`gym`, `home`, `outdoor`) | Primary training environment. |
 | `additionalPreferences` | `string[]` | Any extra flavor notes (e.g., likes kettlebells, needs quiet sessions). |
+| `requestedExerciseNames` | `string[]` (minimum 6) | **Required.** Provide the six exercise names the session must include. Use canonical catalog strings so the server can resolve them accurately. |
 
 The tool returns both Markdown and structured JSON describing the workout schedule, including warm-ups, primary blocks, optional finishers, cooldowns, and coaching guidance.
 
@@ -92,10 +95,20 @@ The tool returns both Markdown and structured JSON describing the workout schedu
   "sessionsPerWeek": 4,
   "sessionLengthMinutes": 55,
   "availableEquipment": ["dumbbells", "kettlebells", "pull-up bar"],
+  "preferredEquipmentOptions": ["Dumbbell"],
+  "targetMuscleGroups": ["Gluteus Maximus", "Latissimus Dorsi and Teres Major"],
   "preferredFocusAreas": ["upper_body", "lower_body", "conditioning", "mobility"],
   "injuriesOrLimitations": ["left knee irritation"],
   "workoutLocation": "home",
-  "additionalPreferences": ["enjoys kettlebell complexes"]
+  "additionalPreferences": ["enjoys kettlebell complexes"],
+  "requestedExerciseNames": [
+    "Goblet Squat",
+    "Romanian Deadlift",
+    "Dumbbell Bench Press",
+    "Bent-over Row",
+    "Arnold Press",
+    "Hollow Body Hold"
+  ]
 }
 ```
 
