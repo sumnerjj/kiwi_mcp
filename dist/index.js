@@ -1381,32 +1381,31 @@ function renderPlanAsMarkdown(plan) {
     lines.push('');
     lines.push(plan.summary);
     lines.push('');
-    plan.schedule.forEach((session) => {
-        lines.push(`## ${session.day}: ${session.focus}`);
-        if (session.warmup?.length) {
-            lines.push('**Warm-up**');
-            session.warmup.forEach((item) => {
-                lines.push(`- ${item.name} — ${item.duration}`);
-            });
-            lines.push('');
-        }
-        session.blocks.forEach((block) => {
-            lines.push(`**${block.title}**${block.guidance ? ` _(${block.guidance})_` : ''}`);
+    const multiSession = plan.schedule.length > 1;
+    plan.schedule.forEach((session, sessionIndex) => {
+        const heading = multiSession ? `## Workout ${sessionIndex + 1}` : '## Workout';
+        lines.push(heading);
+        lines.push('');
+        const showBlockTitles = session.blocks.length > 1;
+        session.blocks.forEach((block, blockIndex) => {
+            const blockTitle = block.title || `Block ${blockIndex + 1}`;
+            if (showBlockTitles) {
+                lines.push(`**${blockTitle}**`);
+            }
             block.exercises.forEach((exercise) => {
-                const details = [exercise.sets && `${exercise.sets} sets`, exercise.reps && `${exercise.reps} reps`, exercise.duration, exercise.tempo && `tempo ${exercise.tempo}`, exercise.rest && `rest ${exercise.rest}`]
+                const details = [
+                    exercise.sets && `${exercise.sets} sets`,
+                    exercise.reps && `${exercise.reps} reps`,
+                    exercise.duration,
+                    exercise.tempo && `tempo ${exercise.tempo}`,
+                    exercise.rest && `rest ${exercise.rest}`
+                ]
                     .filter(Boolean)
                     .join(' · ');
                 lines.push(`- ${exercise.name}${details ? ` — ${details}` : ''}${exercise.notes ? ` (Notes: ${exercise.notes})` : ''}`);
             });
             lines.push('');
         });
-        if (session.cooldown?.length) {
-            lines.push('**Cooldown**');
-            session.cooldown.forEach((item) => {
-                lines.push(`- ${item.name} — ${item.duration}`);
-            });
-            lines.push('');
-        }
         if (session.notes) {
             lines.push(`_Notes:_ ${session.notes}`);
             lines.push('');

@@ -63,26 +63,6 @@ export const WORKOUT_WIDGET_HTML = `
     }
   }
 
-  .session-heading {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .session-day {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 600;
-  }
-
-  .session-focus {
-    margin: 0;
-    font-size: 0.95rem;
-    color: inherit;
-    opacity: 0.8;
-  }
-
   .section-title {
     margin: 1rem 0 0.5rem;
     font-size: 0.9rem;
@@ -179,12 +159,6 @@ export const WORKOUT_WIDGET_HTML = `
     console.warn('Kiwi workout widget failed to initialize: root element missing');
   }
 
-  const combineParts = (parts) =>
-    parts
-      .map((value) => (typeof value === 'string' ? value.trim() : value))
-      .filter((value) => Boolean(value))
-      .join(' · ');
-
   const clearRoot = () => {
     while (root.firstChild) {
       root.removeChild(root.firstChild);
@@ -206,19 +180,6 @@ export const WORKOUT_WIDGET_HTML = `
     clearRoot();
     const empty = create('div', 'empty-state', message);
     root.appendChild(empty);
-  };
-
-  const appendList = (container, items, itemClass) => {
-    if (!items.length) {
-      return;
-    }
-    const list = create('ul', itemClass);
-    items.forEach((entry) => {
-      const item = create('li', 'exercise-item');
-      item.appendChild(document.createTextNode(entry));
-      list.appendChild(item);
-    });
-    container.appendChild(list);
   };
 
   const appendExercises = (container, exercises) => {
@@ -269,39 +230,19 @@ export const WORKOUT_WIDGET_HTML = `
   const renderSession = (session) => {
     const card = create('article', 'session-card');
 
-    const heading = create('div', 'session-heading');
-    heading.appendChild(create('p', 'session-day', session.day || 'Session'));
-    heading.appendChild(create('p', 'session-focus', session.focus || ''));
-    card.appendChild(heading);
+    const blocks = Array.isArray(session.blocks) ? session.blocks : [];
+    const showBlockTitles = blocks.length > 1;
 
-    const warmups = (session.warmup || []).map((item) => combineParts([
-      item.name,
-      item.duration
-    ]));
-    if (warmups.length) {
-      card.appendChild(create('h4', 'section-title', 'Warm-up'));
-      appendList(card, warmups, 'warmup-list');
-    }
-
-    (session.blocks || []).forEach((block) => {
-      card.appendChild(create('h4', 'section-title', block.title || 'Training Block'));
-      if (block.guidance) {
-        card.appendChild(create('p', 'exercise-notes', block.guidance));
+    blocks.forEach((block, blockIndex) => {
+      if (showBlockTitles) {
+        const blockTitle = block && block.title ? block.title : 'Block ' + (blockIndex + 1);
+        card.appendChild(create('h4', 'section-title', blockTitle));
       }
 
-      appendExercises(card, block.exercises || []);
+      appendExercises(card, (block && Array.isArray(block.exercises)) ? block.exercises : []);
     });
 
-    const cooldowns = (session.cooldown || []).map((item) => combineParts([
-      item.name,
-      item.duration
-    ]));
-    if (cooldowns.length) {
-      card.appendChild(create('h4', 'section-title', 'Cooldown'));
-      appendList(card, cooldowns, 'cooldown-list');
-    }
-
-    if (session.notes) {
+    if (session && session.notes) {
       card.appendChild(create('p', 'notes-text', session.notes));
     }
 
