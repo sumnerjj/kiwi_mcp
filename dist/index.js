@@ -96,7 +96,17 @@ const sessionShape = z.object({
 const workoutPlanShape = {
     summary: z.string(),
     schedule: z.array(sessionShape),
-    guidance: z.array(z.string())
+    guidance: z.array(z.string()),
+    _meta: z
+        .object({
+        requestedExerciseNames: z.array(z.string()),
+        resolvedExercises: z.array(z.object({
+            requestedName: z.string(),
+            exerciseId: z.string().optional()
+        })),
+        unmatchedExerciseNames: z.array(z.string())
+    })
+        .optional()
 };
 const workoutPlanSchema = z.object(workoutPlanShape);
 const EQUIPMENT_KEYWORDS = {
@@ -1165,14 +1175,15 @@ function craftGuidance(request) {
     }
     return baseGuidance;
 }
-export function generatePlan(request, preferredExercises) {
+export function generatePlan(request, preferredExercises, meta) {
     const preferredSelector = createPreferredExerciseSelector(preferredExercises);
     const schedule = buildSchedule(request, preferredSelector, preferredExercises);
     const summary = `Goal: ${request.primaryGoal.replace('_', ' ')} | Experience: ${request.experienceLevel} | Sessions/week: ${request.sessionsPerWeek}`;
     return {
         summary,
         schedule,
-        guidance: craftGuidance(request)
+        guidance: craftGuidance(request),
+        ...(meta ? { _meta: meta } : {})
     };
 }
 const SERVER_NAME = 'kiwi-fitness';
@@ -1659,7 +1670,15 @@ server.registerTool('generate-workout', {
         unmatched: resolution.unmatched,
         requested: parsed.requestedExerciseNames
     });
-    const plan = generatePlan(parsed, resolution.matched);
+    const planMeta = {
+        requestedExerciseNames: parsed.requestedExerciseNames,
+        resolvedExercises: resolution.details.map((detail) => ({
+            requestedName: detail.requestedName,
+            exerciseId: detail.matched?.id
+        })),
+        unmatchedExerciseNames: resolution.unmatched
+    };
+    const plan = generatePlan(parsed, resolution.matched, planMeta);
     const exerciseCount = plan.schedule.reduce((total, session) => total + session.blocks.reduce((blockTotal, block) => blockTotal + block.exercises.length, 0), 0);
     console.log('[generate-workout] response', {
         sessions: plan.schedule.length,

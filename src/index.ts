@@ -134,12 +134,25 @@ const sessionShape = z.object({
 const workoutPlanShape = {
   summary: z.string(),
   schedule: z.array(sessionShape),
-  guidance: z.array(z.string())
+  guidance: z.array(z.string()),
+  _meta: z
+    .object({
+      requestedExerciseNames: z.array(z.string()),
+      resolvedExercises: z.array(
+        z.object({
+          requestedName: z.string(),
+          exerciseId: z.string().optional()
+        })
+      ),
+      unmatchedExerciseNames: z.array(z.string())
+    })
+    .optional()
 };
 
 const workoutPlanSchema = z.object(workoutPlanShape);
 
 type WorkoutPlan = z.infer<typeof workoutPlanSchema>;
+type WorkoutPlanMeta = NonNullable<WorkoutPlan['_meta']>;
 
 type ExercisePrescription = {
   sets?: string;
@@ -1539,7 +1552,11 @@ function craftGuidance(request: WorkoutRequest): string[] {
   return baseGuidance;
 }
 
-export function generatePlan(request: WorkoutRequest, preferredExercises?: ExerciseOption[]): WorkoutPlan {
+export function generatePlan(
+  request: WorkoutRequest,
+  preferredExercises?: ExerciseOption[],
+  meta?: WorkoutPlanMeta
+): WorkoutPlan {
   const preferredSelector = createPreferredExerciseSelector(preferredExercises);
   const schedule = buildSchedule(request, preferredSelector, preferredExercises);
 
@@ -1548,7 +1565,8 @@ export function generatePlan(request: WorkoutRequest, preferredExercises?: Exerc
   return {
     summary,
     schedule,
-    guidance: craftGuidance(request)
+    guidance: craftGuidance(request),
+    ...(meta ? { _meta: meta } : {})
   };
 }
 
@@ -2062,7 +2080,16 @@ server.registerTool(
       unmatched: resolution.unmatched,
       requested: parsed.requestedExerciseNames
     });
-    const plan = generatePlan(parsed, resolution.matched);
+    const planMeta: WorkoutPlanMeta = {
+      requestedExerciseNames: parsed.requestedExerciseNames,
+      resolvedExercises: resolution.details.map((detail) => ({
+        requestedName: detail.requestedName,
+        exerciseId: detail.matched?.id
+      })),
+      unmatchedExerciseNames: resolution.unmatched
+    };
+
+    const plan = generatePlan(parsed, resolution.matched, planMeta);
     const exerciseCount = plan.schedule.reduce(
       (total, session) => total + session.blocks.reduce((blockTotal, block) => blockTotal + block.exercises.length, 0),
       0
