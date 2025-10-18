@@ -704,6 +704,15 @@ const EXERCISES_BY_ID = new Map<string, ExerciseOption>(
   exerciseLibrary.map((exercise) => [exercise.id, exercise])
 );
 
+const POPULAR_EXERCISES_PAYLOAD = exerciseLibrary
+  .filter((exercise) => POPULAR_EXERCISE_IDS.has(exercise.id))
+  .map((exercise) => ({
+    id: exercise.id,
+    displayName: exercise.name,
+    searchName: exercise.searchName
+  }))
+  .sort((a, b) => a.displayName.localeCompare(b.displayName));
+
 export function normalizeEquipment(input: WorkoutRequest): Set<EquipmentTag> {
   const normalized = new Set<EquipmentTag>();
 
@@ -1576,13 +1585,14 @@ const SERVER_INSTRUCTIONS = [
   'Before calling generate-workout, decide on six exercise names from the Kiwi catalog that align with the user goal and equipment. '
     + 'Include those six names in the requestedExerciseNames array so the plan can resolve them to canonical movements.',
   'Use the exact catalog phrasing when possible (e.g., "Goblet Squat", "Romanian Deadlift"). Avoid adding sets/reps or other annotations to the exercise names so fuzzy matching succeeds.',
-  'Use the kiwi-equipment-options and kiwi-target-muscle-groups resources for reference if you need canonical filter strings.',
+  'Use the kiwi-equipment-options, kiwi-target-muscle-groups, and kiwi-popular-exercises resources for canonical filter strings and example exercise names.',
   'Only call generate-workout after you have the final exercise list and user preferences gathered.'
 ].join(' ');
 
 const WORKOUT_WIDGET_URI = 'ui://kiwi/workout-plan-v1.html';
 const EQUIPMENT_OPTIONS_RESOURCE_URI = 'data://kiwi/equipment-options.v1.json';
 const MUSCLE_GROUP_OPTIONS_RESOURCE_URI = 'data://kiwi/target-muscle-groups.v1.json';
+const POPULAR_EXERCISES_RESOURCE_URI = 'data://kiwi/popular-exercises.v1.json';
 
 const WORKOUT_WIDGET_HTML = `
 <div id="kiwi-workout-root" class="app-shell">
@@ -2041,6 +2051,24 @@ server.registerResource(
         uri: MUSCLE_GROUP_OPTIONS_RESOURCE_URI,
         mimeType: 'application/json',
         text: JSON.stringify({ targetMuscleGroups: CANONICAL_MUSCLE_GROUP_OPTIONS }, null, 2)
+      }
+    ]
+  })
+);
+
+server.registerResource(
+  'kiwi-popular-exercises',
+  POPULAR_EXERCISES_RESOURCE_URI,
+  {
+    title: 'Kiwi popular exercises',
+    description: 'List of high-priority exercises with canonical search names for request composition.'
+  },
+  async () => ({
+    contents: [
+      {
+        uri: POPULAR_EXERCISES_RESOURCE_URI,
+        mimeType: 'application/json',
+        text: JSON.stringify({ popularExercises: POPULAR_EXERCISES_PAYLOAD }, null, 2)
       }
     ]
   })

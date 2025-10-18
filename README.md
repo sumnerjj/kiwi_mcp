@@ -48,7 +48,7 @@ npm run dev
     ```
 
 3. Restart ChatGPT (or your MCP-compatible client) so it can pick up the new server.
-4. Use the `generate-workout` tool from the Kiwi Fitness app to create workouts.
+4. Use the `generate-workout` tool from the Kiwi Fitness app to create workouts. The MCP resources `kiwi-equipment-options`, `kiwi-target-muscle-groups`, and `kiwi-popular-exercises` expose the canonical strings the client can reference when composing requests.
 
 ## HTTP Deployment
 
