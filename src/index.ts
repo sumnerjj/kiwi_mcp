@@ -1585,7 +1585,7 @@ const SERVER_INSTRUCTIONS = [
   'Before calling generate-workout, decide on six exercise names from the Kiwi catalog that align with the user goal and equipment. '
     + 'Include those six names in the requestedExerciseNames array so the plan can resolve them to canonical movements.',
   'Use the exact catalog phrasing when possible (e.g., "Goblet Squat", "Romanian Deadlift"). Avoid adding sets/reps or other annotations to the exercise names so fuzzy matching succeeds.',
-  'Use the kiwi-equipment-options, kiwi-target-muscle-groups, and kiwi-popular-exercises resources for canonical filter strings and example exercise names.',
+  'Use the kiwi-equipment-options, kiwi-target-muscle-groups, and kiwi-popular-exercises resources for canonical filter strings and example exercise names. Prioritize exercises from kiwi-popular-exercises unless the user explicitly requests otherwise.',
   'Only call generate-workout after you have the final exercise list and user preferences gathered.'
 ].join(' ');
 
@@ -1998,6 +1998,8 @@ const server = new McpServer({
   description: 'Generates structured, personalized workout programs for Kiwi Fitness.',
   instructions: SERVER_INSTRUCTIONS
 });
+
+console.log('[kiwi-fitness] server instructions:', SERVER_INSTRUCTIONS);
 
 server.registerResource(
   'kiwi-workout-widget',
