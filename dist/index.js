@@ -617,6 +617,17 @@ function selectExercises(focusArea, primaryGoal, equipment, count, preferredSele
     }
     return selection;
 }
+function uniqueExercises(exercises) {
+    const seen = new Set();
+    const unique = [];
+    exercises.forEach((exercise) => {
+        if (!seen.has(exercise.id)) {
+            seen.add(exercise.id);
+            unique.push(exercise);
+        }
+    });
+    return unique;
+}
 function ensureExercisesHaveImages(exercises, focus, count, equipment) {
     const withImages = exercises.filter((exercise) => Boolean(exercise.media?.imageUrl));
     if (withImages.length >= count) {
@@ -876,22 +887,48 @@ function resolveRequestedExercises(request) {
     const unmatched = [];
     const details = [];
     request.requestedExerciseNames.forEach((requestedName) => {
-        const matches = scoreExercisesForCandidate({
-            name: requestedName,
-            limit: 5,
-            focusFilter,
-            primaryGoal: request.primaryGoal,
-            equipmentFilter,
-            equipmentDetailFilter: planPreferences.equipment,
-            targetMuscleGroupFilter: planPreferences.muscleGroups
-        });
+        const attemptConfigs = [
+            {
+                focusFilter,
+                equipmentFilter,
+                equipmentDetailFilter: planPreferences.equipment,
+                targetMuscleGroupFilter: planPreferences.muscleGroups
+            },
+            {
+                equipmentFilter,
+                equipmentDetailFilter: planPreferences.equipment,
+                targetMuscleGroupFilter: planPreferences.muscleGroups
+            },
+            {
+                focusFilter,
+                targetMuscleGroupFilter: planPreferences.muscleGroups
+            },
+            {}
+        ];
+        let matches = [];
+        let attemptIndex = 0;
+        for (const config of attemptConfigs) {
+            matches = scoreExercisesForCandidate({
+                name: requestedName,
+                limit: 5,
+                focusFilter: config.focusFilter,
+                primaryGoal: request.primaryGoal,
+                equipmentFilter: config.equipmentFilter,
+                equipmentDetailFilter: config.equipmentDetailFilter,
+                targetMuscleGroupFilter: config.targetMuscleGroupFilter
+            });
+            if (matches.length) {
+                break;
+            }
+            attemptIndex += 1;
+        }
         let chosen;
         let duplicate = false;
         for (const match of matches) {
             if (!usedIdentifiers.has(match.exercise.id)) {
                 chosen = match.exercise;
                 usedIdentifiers.add(match.exercise.id);
-                details.push({ requestedName, matched: match.exercise, score: match.score });
+                details.push({ requestedName, matched: match.exercise, score: match.score, duplicate, attemptIndex });
                 break;
             }
         }
@@ -899,7 +936,7 @@ function resolveRequestedExercises(request) {
             // Accept top match even if duplicate so the request is honored.
             chosen = matches[0].exercise;
             duplicate = true;
-            details.push({ requestedName, matched: chosen, score: matches[0].score, duplicate });
+            details.push({ requestedName, matched: chosen, score: matches[0].score, duplicate, attemptIndex });
         }
         if (chosen) {
             matched.push(chosen);
@@ -994,9 +1031,23 @@ function cooldownForFocus(focusArea) {
         { name: 'Targeted Stretching', duration: '5 min' }
     ];
 }
-function createSessionBlock(focus, goal, equipment, request, preferredSelector, planPreferences) {
-    const anchorExercises = selectExercises(focus, goal, equipment, 6, preferredSelector, planPreferences);
-    const exercisesWithImages = ensureExercisesHaveImages(anchorExercises, focus, 6, equipment);
+function createSessionBlock(focus, goal, equipment, request, preferredSelector, planPreferences, forcedExercises) {
+    const forced = forcedExercises ? uniqueExercises(forcedExercises) : [];
+    const baseCount = Math.max(6, forced.length);
+    const forcedIds = new Set(forced.map((exercise) => exercise.id));
+    let anchorExercises;
+    if (forced.length > 0) {
+        anchorExercises = [...forced];
+        if (anchorExercises.length < baseCount) {
+            const needed = baseCount - anchorExercises.length;
+            const fillers = selectExercises(focus, goal, equipment, needed, preferredSelector, planPreferences).filter((exercise) => !forcedIds.has(exercise.id));
+            anchorExercises = [...anchorExercises, ...fillers];
+        }
+    }
+    else {
+        anchorExercises = selectExercises(focus, goal, equipment, baseCount, preferredSelector, planPreferences);
+    }
+    const exercisesWithImages = ensureExercisesHaveImages(anchorExercises, focus, baseCount, equipment);
     const blockTitle = goal === 'strength'
         ? 'Main Strength Work'
         : goal === 'hypertrophy'
@@ -1037,7 +1088,7 @@ function combineNotes(baseNotes, limitations) {
 function optionalFinisher(request, focus, equipment, preferredSelector, planPreferences) {
     return undefined;
 }
-function buildSchedule(request, preferredSelector) {
+function buildSchedule(request, preferredSelector, forcedExercises) {
     const templates = buildSessionTemplates(request);
     const equipment = normalizeEquipment(request);
     const planPreferences = buildPlanPreferences(request);
@@ -1045,18 +1096,25 @@ function buildSchedule(request, preferredSelector) {
     if (!template) {
         return [];
     }
-    const warmup = warmupForFocus(template.focusArea, request.experienceLevel);
-    const mainBlock = createSessionBlock(template.focusArea, request.primaryGoal, equipment, request, preferredSelector, planPreferences);
-    const finisher = optionalFinisher(request, template.focusArea, equipment, preferredSelector, planPreferences);
+    const forced = forcedExercises ? uniqueExercises(forcedExercises) : [];
+    const sessionTemplate = forced.length
+        ? {
+            focus: forced.length > 0 ? 'Custom Requested Session' : template.focus,
+            focusArea: 'full_body'
+        }
+        : template;
+    const warmup = warmupForFocus(sessionTemplate.focusArea, request.experienceLevel);
+    const mainBlock = createSessionBlock(sessionTemplate.focusArea, request.primaryGoal, equipment, request, preferredSelector, planPreferences, forced);
+    const finisher = optionalFinisher(request, sessionTemplate.focusArea, equipment, preferredSelector, planPreferences);
     const blocks = finisher ? [mainBlock, finisher] : [mainBlock];
     return [
         {
             day: 'Session 1',
-            focus: template.focus,
+            focus: sessionTemplate.focus,
             warmup,
             blocks,
-            cooldown: cooldownForFocus(template.focusArea),
-            notes: buildSessionNotes(template.focusArea, request)
+            cooldown: cooldownForFocus(sessionTemplate.focusArea),
+            notes: buildSessionNotes(sessionTemplate.focusArea, request)
         }
     ];
 }
@@ -1092,7 +1150,7 @@ function craftGuidance(request) {
 }
 function generatePlan(request, preferredExercises) {
     const preferredSelector = createPreferredExerciseSelector(preferredExercises);
-    const schedule = buildSchedule(request, preferredSelector);
+    const schedule = buildSchedule(request, preferredSelector, preferredExercises);
     const summary = `Goal: ${request.primaryGoal.replace('_', ' ')} | Experience: ${request.experienceLevel} | Sessions/week: ${request.sessionsPerWeek}`;
     return {
         summary,

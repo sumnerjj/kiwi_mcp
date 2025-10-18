@@ -1008,6 +1008,7 @@ type RequestedExerciseResolution = {
     matched?: ExerciseOption;
     score?: number;
     duplicate?: boolean;
+    attemptIndex?: number;
   }>;
 };
 
@@ -1158,15 +1159,50 @@ function resolveRequestedExercises(request: WorkoutRequest): RequestedExerciseRe
   const details: RequestedExerciseResolution['details'] = [];
 
   request.requestedExerciseNames.forEach((requestedName) => {
-    const matches = scoreExercisesForCandidate({
-      name: requestedName,
-      limit: 5,
-      focusFilter,
-      primaryGoal: request.primaryGoal,
-      equipmentFilter,
-      equipmentDetailFilter: planPreferences.equipment,
-      targetMuscleGroupFilter: planPreferences.muscleGroups
-    });
+    const attemptConfigs: Array<{
+      focusFilter?: Set<FocusArea>;
+      equipmentFilter?: Set<EquipmentTag>;
+      equipmentDetailFilter?: Set<string>;
+      targetMuscleGroupFilter?: Set<string>;
+    }> = [
+      {
+        focusFilter,
+        equipmentFilter,
+        equipmentDetailFilter: planPreferences.equipment,
+        targetMuscleGroupFilter: planPreferences.muscleGroups
+      },
+      {
+        equipmentFilter,
+        equipmentDetailFilter: planPreferences.equipment,
+        targetMuscleGroupFilter: planPreferences.muscleGroups
+      },
+      {
+        focusFilter,
+        targetMuscleGroupFilter: planPreferences.muscleGroups
+      },
+      {}
+    ];
+
+    let matches: ExerciseMatch[] = [];
+    let attemptIndex = 0;
+
+    for (const config of attemptConfigs) {
+      matches = scoreExercisesForCandidate({
+        name: requestedName,
+        limit: 5,
+        focusFilter: config.focusFilter,
+        primaryGoal: request.primaryGoal,
+        equipmentFilter: config.equipmentFilter,
+        equipmentDetailFilter: config.equipmentDetailFilter,
+        targetMuscleGroupFilter: config.targetMuscleGroupFilter
+      });
+
+      if (matches.length) {
+        break;
+      }
+
+      attemptIndex += 1;
+    }
 
     let chosen: ExerciseOption | undefined;
     let duplicate = false;
@@ -1174,7 +1210,7 @@ function resolveRequestedExercises(request: WorkoutRequest): RequestedExerciseRe
       if (!usedIdentifiers.has(match.exercise.id)) {
         chosen = match.exercise;
         usedIdentifiers.add(match.exercise.id);
-        details.push({ requestedName, matched: match.exercise, score: match.score });
+        details.push({ requestedName, matched: match.exercise, score: match.score, duplicate, attemptIndex });
         break;
       }
     }
@@ -1183,7 +1219,7 @@ function resolveRequestedExercises(request: WorkoutRequest): RequestedExerciseRe
       // Accept top match even if duplicate so the request is honored.
       chosen = matches[0].exercise;
       duplicate = true;
-      details.push({ requestedName, matched: chosen, score: matches[0].score, duplicate });
+      details.push({ requestedName, matched: chosen, score: matches[0].score, duplicate, attemptIndex });
     }
 
     if (chosen) {
