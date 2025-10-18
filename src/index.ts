@@ -2080,7 +2080,7 @@ server.registerTool(
   {
     title: 'Generate Workout Plan',
     description:
-      'Build a single-session workout plan using the six exercise names supplied in requestedExerciseNames, honoring the provided equipment and muscle group preferences.',
+      'Use this when you need a single-session workout plan built around six specific exercise names provided in requestedExerciseNames, honoring the user’s equipment and muscle group preferences.',
     inputSchema: workoutRequestShape,
     outputSchema: workoutPlanShape,
     annotations: {
