@@ -415,6 +415,27 @@ const DEFAULT_PRESCRIPTIONS = {
     conditioning: { duration: '3 rounds of 60s work / 30s rest', rest: '60s' },
     mobility: { duration: '2-3 min flow', notes: 'Move smoothly and breathe through each position.' }
 };
+const EQUIPMENT_MODIFIER_TOKENS = new Set([
+    'dumbbell',
+    'dumbbells',
+    'barbell',
+    'kettlebell',
+    'kettlebells',
+    'bodyweight',
+    'machine',
+    'lever',
+    'smith',
+    'band',
+    'bands',
+    'cable',
+    'sled',
+    'trx',
+    'trx®',
+    'medicine',
+    'ball',
+    'weighted',
+    'assisted'
+]);
 const POPULAR_EXERCISE_IDS = new Set([
     'barbell-back-squat',
     'front-squat',
@@ -777,6 +798,8 @@ function createPreferredExerciseSelector(selectedExercises) {
 function scoreExercisesForCandidate(options) {
     const normalizedQuery = options.name.toLowerCase().trim();
     const queryTokens = normalizedQuery.split(/\s+/).filter(Boolean);
+    const coreTokens = queryTokens.filter((token) => !EQUIPMENT_MODIFIER_TOKENS.has(token));
+    const coreQuery = coreTokens.join(' ').trim();
     const baseCandidates = exerciseLibrary.filter((exercise) => {
         if (options.focusFilter && options.focusFilter.size && !options.focusFilter.has(exercise.focus)) {
             return false;
@@ -832,6 +855,7 @@ function scoreExercisesForCandidate(options) {
         }
         if (normalizedQuery.length) {
             const searchName = exercise.searchNameNormalized;
+            const displayName = exercise.name.toLowerCase();
             if (searchName === normalizedQuery) {
                 score += 10;
             }
@@ -843,6 +867,14 @@ function scoreExercisesForCandidate(options) {
                     score += 2;
                 }
             });
+            if (coreQuery.length >= 3) {
+                if (searchName.includes(coreQuery)) {
+                    score += 6;
+                }
+                else if (displayName.includes(coreQuery)) {
+                    score += 4;
+                }
+            }
         }
         if (normalizedQuery.length) {
             const targetGroup = exercise.targetMuscleGroup?.toLowerCase() ?? '';
