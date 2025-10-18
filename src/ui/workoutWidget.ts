@@ -116,20 +116,6 @@ export const WORKOUT_WIDGET_HTML = `
     gap: 0.25rem;
   }
 
-  .guidance-card {
-    border-radius: 12px;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    padding: 1rem;
-    background: rgba(240, 248, 255, 0.65);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .guidance-card {
-      border-color: rgba(255, 255, 255, 0.12);
-      background: rgba(39, 58, 75, 0.6);
-    }
-  }
-
   .empty-state {
     font-size: 0.95rem;
     text-align: center;
@@ -146,11 +132,6 @@ export const WORKOUT_WIDGET_HTML = `
     }
   }
 
-  .notes-text {
-    font-size: 0.9rem;
-    opacity: 0.8;
-    margin-top: 0.5rem;
-  }
 </style>
 <script type="module">
   const root = document.getElementById('kiwi-workout-root');
@@ -242,10 +223,6 @@ export const WORKOUT_WIDGET_HTML = `
       appendExercises(card, (block && Array.isArray(block.exercises)) ? block.exercises : []);
     });
 
-    if (session && session.notes) {
-      card.appendChild(create('p', 'notes-text', session.notes));
-    }
-
     return card;
   };
 
@@ -272,17 +249,6 @@ export const WORKOUT_WIDGET_HTML = `
     });
     root.appendChild(sessionsContainer);
 
-    if (Array.isArray(plan.guidance) && plan.guidance.length) {
-      const guidanceCard = create('section', 'guidance-card');
-      guidanceCard.appendChild(create('h4', 'section-title', 'Coaching Notes'));
-      const guidanceList = create('ul', 'guidance-list');
-      plan.guidance.forEach((note) => {
-        const item = create('li', 'exercise-item', note);
-        guidanceList.appendChild(item);
-      });
-      guidanceCard.appendChild(guidanceList);
-      root.appendChild(guidanceCard);
-    }
   };
 
   const extractPlan = (globals) => {

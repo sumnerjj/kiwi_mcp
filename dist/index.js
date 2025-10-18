@@ -1406,17 +1406,7 @@ function renderPlanAsMarkdown(plan) {
             });
             lines.push('');
         });
-        if (session.notes) {
-            lines.push(`_Notes:_ ${session.notes}`);
-            lines.push('');
-        }
     });
-    if (plan.guidance.length) {
-        lines.push('## Coaching Notes');
-        plan.guidance.forEach((guideline) => {
-            lines.push(`- ${guideline}`);
-        });
-    }
     return lines.join('\n');
 }
 async function startStdio() {
