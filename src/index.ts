@@ -220,7 +220,7 @@ function buildPreferenceSet(values: string[]): Set<string> {
   return set;
 }
 
-const CANONICAL_EQUIPMENT_OPTIONS: string[] = Array.from(
+export const CANONICAL_EQUIPMENT_OPTIONS: string[] = Array.from(
   new Set(
     (equipmentEnum as EquipmentEnumRecord[])
       .map((record) => record.equipment?.trim())
@@ -228,7 +228,7 @@ const CANONICAL_EQUIPMENT_OPTIONS: string[] = Array.from(
   )
 ).sort((a, b) => a.localeCompare(b));
 
-const CANONICAL_MUSCLE_GROUP_OPTIONS: string[] = Array.from(
+export const CANONICAL_MUSCLE_GROUP_OPTIONS: string[] = Array.from(
   new Set(
     (targetMuscleGroupsEnum as TargetMuscleGroupEnumRecord[])
       .map((record) => record.target_muscle_group?.trim())
@@ -236,7 +236,7 @@ const CANONICAL_MUSCLE_GROUP_OPTIONS: string[] = Array.from(
   )
 ).sort((a, b) => a.localeCompare(b));
 
-function mapEquipmentStringsToTags(values: string[]): Set<EquipmentTag> {
+export function mapEquipmentStringsToTags(values: string[]): Set<EquipmentTag> {
   const normalizedTokens = buildPreferenceSet(values);
   const tags = new Set<EquipmentTag>();
 
@@ -659,7 +659,7 @@ function buildPrescription(focus: FocusArea, targetGroup?: string): ExercisePres
   return base;
 }
 
-const exerciseLibrary: ExerciseOption[] = rawExerciseRecords.map((record) => {
+export const exerciseLibrary: ExerciseOption[] = rawExerciseRecords.map((record) => {
   const displayName = record.exercise_display_name.trim();
   const searchName = (record.exercise_search_name ?? record.exercise_display_name).trim();
   const focus = deriveFocusArea(record);
@@ -691,7 +691,7 @@ const EXERCISES_BY_ID = new Map<string, ExerciseOption>(
   exerciseLibrary.map((exercise) => [exercise.id, exercise])
 );
 
-function normalizeEquipment(input: WorkoutRequest): Set<EquipmentTag> {
+export function normalizeEquipment(input: WorkoutRequest): Set<EquipmentTag> {
   const normalized = new Set<EquipmentTag>();
 
   const combinedEquipmentInputs = [...input.availableEquipment, ...(input.preferredEquipmentOptions ?? [])];
@@ -727,7 +727,7 @@ type PlanPreferences = {
   muscleGroups: Set<string>;
 };
 
-function buildPlanPreferences(request: WorkoutRequest): PlanPreferences {
+export function buildPlanPreferences(request: WorkoutRequest): PlanPreferences {
   return {
     equipment: buildPreferenceSet(request.preferredEquipmentOptions ?? []),
     muscleGroups: buildPreferenceSet(request.targetMuscleGroups ?? [])
@@ -760,7 +760,7 @@ function preferenceScore(exercise: ExerciseOption, planPreferences?: PlanPrefere
   return score;
 }
 
-function selectExercises(
+export function selectExercises(
   focusArea: FocusArea,
   primaryGoal: PrimaryGoal,
   equipment: Set<EquipmentTag>,
@@ -840,7 +840,7 @@ function uniqueExercises(exercises: ExerciseOption[]): ExerciseOption[] {
   return unique;
 }
 
-function ensureExercisesHaveImages(
+export function ensureExercisesHaveImages(
   exercises: ExerciseOption[],
   focus: FocusArea,
   count: number,
@@ -1034,7 +1034,7 @@ type RequestedExerciseResolution = {
   }>;
 };
 
-function scoreExercisesForCandidate(options: {
+export function scoreExercisesForCandidate(options: {
   name: string;
   limit: number;
   focusFilter?: Set<FocusArea>;
@@ -1048,71 +1048,12 @@ function scoreExercisesForCandidate(options: {
   const coreTokens = queryTokens.filter((token) => !EQUIPMENT_MODIFIER_TOKENS.has(token));
   const coreQuery = coreTokens.join(' ').trim();
 
-  const baseCandidates = exerciseLibrary.filter((exercise) => {
-    if (options.focusFilter && options.focusFilter.size && !options.focusFilter.has(exercise.focus)) {
-      return false;
-    }
-
-    const targetGoal = options.primaryGoal;
-    if (
-      targetGoal &&
-      targetGoal !== 'any' &&
-      exercise.primaryGoal !== 'any' &&
-      exercise.primaryGoal !== targetGoal
-    ) {
-      return false;
-    }
-
-    if (options.equipmentFilter && options.equipmentFilter.size > 0) {
-      const hasMatch = exercise.equipmentTags.some((tag) => options.equipmentFilter?.has(tag));
-      if (!hasMatch) {
-        return false;
-      }
-    }
-
-    return true;
-  });
-
-  const candidates = baseCandidates.length > 0 ? baseCandidates : exerciseLibrary;
+  const candidates = exerciseLibrary;
 
   const scored = candidates.map((exercise) => {
     let score = 1;
 
-    if (options.focusFilter && options.focusFilter.has(exercise.focus)) {
-      score += 4;
-    }
-
-    const targetGoal = options.primaryGoal;
-    if (targetGoal) {
-      if (exercise.primaryGoal === targetGoal) {
-        score += 3;
-      } else if (exercise.primaryGoal === 'any') {
-        score += 1;
-      }
-    }
-
-    if (options.equipmentFilter && options.equipmentFilter.size > 0) {
-      const matches = exercise.equipmentTags.filter((tag) => options.equipmentFilter?.has(tag)).length;
-      score += matches;
-    }
-
-    if (options.targetMuscleGroupFilter && options.targetMuscleGroupFilter.size > 0) {
-      const muscleKeys = expandPreferenceKeys(exercise.targetMuscleGroup);
-      if (muscleKeys.some((key) => options.targetMuscleGroupFilter?.has(key))) {
-        score += 6;
-      }
-    }
-
-    if (options.equipmentDetailFilter && options.equipmentDetailFilter.size > 0) {
-      const equipmentKeys = expandPreferenceKeys(exercise.equipmentDetail);
-      if (equipmentKeys.some((key) => options.equipmentDetailFilter?.has(key))) {
-        score += 4;
-      }
-    }
-
-    if (exercise.popular) {
-      score += 5;
-    }
+    let alignmentBonus = 0;
 
     if (normalizedQuery.length) {
       const searchName = exercise.searchNameNormalized;
@@ -1132,8 +1073,10 @@ function scoreExercisesForCandidate(options: {
       if (coreQuery.length >= 3) {
         if (searchName.includes(coreQuery)) {
           score += 6;
+          alignmentBonus += 6;
         } else if (displayName.includes(coreQuery)) {
           score += 4;
+          alignmentBonus += 4;
         }
       }
     }
@@ -1166,6 +1109,44 @@ function scoreExercisesForCandidate(options: {
       });
     }
 
+    if (options.focusFilter && options.focusFilter.has(exercise.focus)) {
+      score += 4;
+    }
+
+    const targetGoal = options.primaryGoal;
+    if (targetGoal) {
+      if (exercise.primaryGoal === targetGoal) {
+        score += 3;
+      } else if (exercise.primaryGoal === 'any') {
+        score += 1;
+      }
+    }
+
+    if (options.targetMuscleGroupFilter && options.targetMuscleGroupFilter.size > 0) {
+      const muscleKeys = expandPreferenceKeys(exercise.targetMuscleGroup);
+      if (muscleKeys.some((key) => options.targetMuscleGroupFilter?.has(key))) {
+        score += 6;
+      }
+    }
+
+    if (options.equipmentDetailFilter && options.equipmentDetailFilter.size > 0) {
+      const equipmentKeys = expandPreferenceKeys(exercise.equipmentDetail);
+      if (equipmentKeys.some((key) => options.equipmentDetailFilter?.has(key))) {
+        score += 4;
+      }
+    }
+
+    if (options.equipmentFilter && options.equipmentFilter.size > 0) {
+      const matches = exercise.equipmentTags.filter((tag) => options.equipmentFilter?.has(tag)).length;
+      score += matches;
+    }
+
+    if (exercise.popular) {
+      score += 5;
+    }
+
+    score += alignmentBonus;
+
     return { exercise, score };
   });
 
@@ -1179,7 +1160,7 @@ function scoreExercisesForCandidate(options: {
   return scored.slice(0, options.limit).map(({ exercise, score }) => ({ exercise, score }));
 }
 
-function resolveRequestedExercises(request: WorkoutRequest): RequestedExerciseResolution {
+export function resolveRequestedExercises(request: WorkoutRequest): RequestedExerciseResolution {
   const equipmentFilter = normalizeEquipment(request);
   const planPreferences = buildPlanPreferences(request);
   const focusFilter = request.preferredFocusAreas.length
@@ -1558,7 +1539,7 @@ function craftGuidance(request: WorkoutRequest): string[] {
   return baseGuidance;
 }
 
-function generatePlan(request: WorkoutRequest, preferredExercises?: ExerciseOption[]): WorkoutPlan {
+export function generatePlan(request: WorkoutRequest, preferredExercises?: ExerciseOption[]): WorkoutPlan {
   const preferredSelector = createPreferredExerciseSelector(preferredExercises);
   const schedule = buildSchedule(request, preferredSelector, preferredExercises);
 
@@ -2204,6 +2185,10 @@ function startHttp() {
 }
 
 async function main() {
+  if (process.env.KIWI_WORKOUT_NO_SERVER === '1') {
+    return;
+  }
+
   const transportMode = process.env.MCP_TRANSPORT ?? 'stdio';
 
   if (transportMode === 'http') {

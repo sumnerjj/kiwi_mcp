@@ -6,7 +6,8 @@
     "clean": "rm -rf dist",
     "build": "tsc",
     "start": "node dist/index.js",
-    "dev": "ts-node src/index.ts"
+    "dev": "ts-node src/index.ts",
+    "search": "node scripts/search.js"
   },
   "keywords": [],
   "author": "",

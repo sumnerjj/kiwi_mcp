@@ -119,6 +119,17 @@ The tool returns both Markdown and structured JSON describing the workout schedu
 - Update `exerciseLibrary` in `src/index.ts` to tweak exercise selection logic or add modality-specific equipment.
 - Run `npm run build` before distributing or linking the server into ChatGPT.
 
+### Debugging Fuzzy Matches
+
+You can inspect the catalog’s fuzzy-search results from the command line:
+
+```bash
+npm run build
+npm run search -- "dumbbell hip thrust"
+```
+
+Use `--limit`, `--goal`, `--focus`, `--equipment`, or `--target` to experiment with filters. Pass `--show-canon` to list the canonical equipment and muscle-group strings exposed through the MCP resources.
+
 ### Versioning & Caching
 
 ChatGPT caches widget templates and resource payloads aggressively. Whenever you ship a breaking change to the workout HTML (or any resource the client downloads), register it under a **new URI**—for example, bump `ui://kiwi/workout-plan-v1.html` to `…v2.html` and update the corresponding tool metadata in the same deploy. Apply the same pattern to canonical data resources (equipment, muscle groups, etc.) by publishing `…v2.json`, then referencing the new URIs in your instructions. This keeps old sessions functioning while guaranteeing that fresh conversations load the latest assets instead of stale cached versions.

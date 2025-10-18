@@ -132,13 +132,13 @@ function buildPreferenceSet(values) {
     });
     return set;
 }
-const CANONICAL_EQUIPMENT_OPTIONS = Array.from(new Set(equipmentEnum
+export const CANONICAL_EQUIPMENT_OPTIONS = Array.from(new Set(equipmentEnum
     .map((record) => record.equipment?.trim())
     .filter((value) => Boolean(value && value.length)))).sort((a, b) => a.localeCompare(b));
-const CANONICAL_MUSCLE_GROUP_OPTIONS = Array.from(new Set(targetMuscleGroupsEnum
+export const CANONICAL_MUSCLE_GROUP_OPTIONS = Array.from(new Set(targetMuscleGroupsEnum
     .map((record) => record.target_muscle_group?.trim())
     .filter((value) => Boolean(value && value.length)))).sort((a, b) => a.localeCompare(b));
-function mapEquipmentStringsToTags(values) {
+export function mapEquipmentStringsToTags(values) {
     const normalizedTokens = buildPreferenceSet(values);
     const tags = new Set();
     normalizedTokens.forEach((token) => {
@@ -517,7 +517,7 @@ function buildPrescription(focus, targetGroup) {
     }
     return base;
 }
-const exerciseLibrary = rawExerciseRecords.map((record) => {
+export const exerciseLibrary = rawExerciseRecords.map((record) => {
     const displayName = record.exercise_display_name.trim();
     const searchName = (record.exercise_search_name ?? record.exercise_display_name).trim();
     const focus = deriveFocusArea(record);
@@ -544,7 +544,7 @@ const exerciseLibrary = rawExerciseRecords.map((record) => {
     };
 });
 const EXERCISES_BY_ID = new Map(exerciseLibrary.map((exercise) => [exercise.id, exercise]));
-function normalizeEquipment(input) {
+export function normalizeEquipment(input) {
     const normalized = new Set();
     const combinedEquipmentInputs = [...input.availableEquipment, ...(input.preferredEquipmentOptions ?? [])];
     const lowerEquipment = combinedEquipmentInputs.map((item) => item.toLowerCase());
@@ -562,7 +562,7 @@ function normalizeEquipment(input) {
     mapEquipmentStringsToTags(input.preferredEquipmentOptions ?? []).forEach((tag) => normalized.add(tag));
     return normalized;
 }
-function buildPlanPreferences(request) {
+export function buildPlanPreferences(request) {
     return {
         equipment: buildPreferenceSet(request.preferredEquipmentOptions ?? []),
         muscleGroups: buildPreferenceSet(request.targetMuscleGroups ?? [])
@@ -589,7 +589,7 @@ function preferenceScore(exercise, planPreferences) {
     }
     return score;
 }
-function selectExercises(focusArea, primaryGoal, equipment, count, preferredSelector, planPreferences) {
+export function selectExercises(focusArea, primaryGoal, equipment, count, preferredSelector, planPreferences) {
     const matches = exerciseLibrary.filter((exercise) => {
         if (exercise.focus !== focusArea) {
             return false;
@@ -649,7 +649,7 @@ function uniqueExercises(exercises) {
     });
     return unique;
 }
-function ensureExercisesHaveImages(exercises, focus, count, equipment) {
+export function ensureExercisesHaveImages(exercises, focus, count, equipment) {
     const withImages = exercises.filter((exercise) => Boolean(exercise.media?.imageUrl));
     if (withImages.length >= count) {
         return withImages.slice(0, count);
@@ -795,64 +795,15 @@ function createPreferredExerciseSelector(selectedExercises) {
         return picks.slice(0, targetCount);
     };
 }
-function scoreExercisesForCandidate(options) {
+export function scoreExercisesForCandidate(options) {
     const normalizedQuery = options.name.toLowerCase().trim();
     const queryTokens = normalizedQuery.split(/\s+/).filter(Boolean);
     const coreTokens = queryTokens.filter((token) => !EQUIPMENT_MODIFIER_TOKENS.has(token));
     const coreQuery = coreTokens.join(' ').trim();
-    const baseCandidates = exerciseLibrary.filter((exercise) => {
-        if (options.focusFilter && options.focusFilter.size && !options.focusFilter.has(exercise.focus)) {
-            return false;
-        }
-        const targetGoal = options.primaryGoal;
-        if (targetGoal &&
-            targetGoal !== 'any' &&
-            exercise.primaryGoal !== 'any' &&
-            exercise.primaryGoal !== targetGoal) {
-            return false;
-        }
-        if (options.equipmentFilter && options.equipmentFilter.size > 0) {
-            const hasMatch = exercise.equipmentTags.some((tag) => options.equipmentFilter?.has(tag));
-            if (!hasMatch) {
-                return false;
-            }
-        }
-        return true;
-    });
-    const candidates = baseCandidates.length > 0 ? baseCandidates : exerciseLibrary;
+    const candidates = exerciseLibrary;
     const scored = candidates.map((exercise) => {
         let score = 1;
-        if (options.focusFilter && options.focusFilter.has(exercise.focus)) {
-            score += 4;
-        }
-        const targetGoal = options.primaryGoal;
-        if (targetGoal) {
-            if (exercise.primaryGoal === targetGoal) {
-                score += 3;
-            }
-            else if (exercise.primaryGoal === 'any') {
-                score += 1;
-            }
-        }
-        if (options.equipmentFilter && options.equipmentFilter.size > 0) {
-            const matches = exercise.equipmentTags.filter((tag) => options.equipmentFilter?.has(tag)).length;
-            score += matches;
-        }
-        if (options.targetMuscleGroupFilter && options.targetMuscleGroupFilter.size > 0) {
-            const muscleKeys = expandPreferenceKeys(exercise.targetMuscleGroup);
-            if (muscleKeys.some((key) => options.targetMuscleGroupFilter?.has(key))) {
-                score += 6;
-            }
-        }
-        if (options.equipmentDetailFilter && options.equipmentDetailFilter.size > 0) {
-            const equipmentKeys = expandPreferenceKeys(exercise.equipmentDetail);
-            if (equipmentKeys.some((key) => options.equipmentDetailFilter?.has(key))) {
-                score += 4;
-            }
-        }
-        if (exercise.popular) {
-            score += 5;
-        }
+        let alignmentBonus = 0;
         if (normalizedQuery.length) {
             const searchName = exercise.searchNameNormalized;
             const displayName = exercise.name.toLowerCase();
@@ -870,9 +821,11 @@ function scoreExercisesForCandidate(options) {
             if (coreQuery.length >= 3) {
                 if (searchName.includes(coreQuery)) {
                     score += 6;
+                    alignmentBonus += 6;
                 }
                 else if (displayName.includes(coreQuery)) {
                     score += 4;
+                    alignmentBonus += 4;
                 }
             }
         }
@@ -898,6 +851,38 @@ function scoreExercisesForCandidate(options) {
                 }
             });
         }
+        if (options.focusFilter && options.focusFilter.has(exercise.focus)) {
+            score += 4;
+        }
+        const targetGoal = options.primaryGoal;
+        if (targetGoal) {
+            if (exercise.primaryGoal === targetGoal) {
+                score += 3;
+            }
+            else if (exercise.primaryGoal === 'any') {
+                score += 1;
+            }
+        }
+        if (options.targetMuscleGroupFilter && options.targetMuscleGroupFilter.size > 0) {
+            const muscleKeys = expandPreferenceKeys(exercise.targetMuscleGroup);
+            if (muscleKeys.some((key) => options.targetMuscleGroupFilter?.has(key))) {
+                score += 6;
+            }
+        }
+        if (options.equipmentDetailFilter && options.equipmentDetailFilter.size > 0) {
+            const equipmentKeys = expandPreferenceKeys(exercise.equipmentDetail);
+            if (equipmentKeys.some((key) => options.equipmentDetailFilter?.has(key))) {
+                score += 4;
+            }
+        }
+        if (options.equipmentFilter && options.equipmentFilter.size > 0) {
+            const matches = exercise.equipmentTags.filter((tag) => options.equipmentFilter?.has(tag)).length;
+            score += matches;
+        }
+        if (exercise.popular) {
+            score += 5;
+        }
+        score += alignmentBonus;
         return { exercise, score };
     });
     scored.sort((a, b) => {
@@ -908,7 +893,7 @@ function scoreExercisesForCandidate(options) {
     });
     return scored.slice(0, options.limit).map(({ exercise, score }) => ({ exercise, score }));
 }
-function resolveRequestedExercises(request) {
+export function resolveRequestedExercises(request) {
     const equipmentFilter = normalizeEquipment(request);
     const planPreferences = buildPlanPreferences(request);
     const focusFilter = request.preferredFocusAreas.length
@@ -1180,7 +1165,7 @@ function craftGuidance(request) {
     }
     return baseGuidance;
 }
-function generatePlan(request, preferredExercises) {
+export function generatePlan(request, preferredExercises) {
     const preferredSelector = createPreferredExerciseSelector(preferredExercises);
     const schedule = buildSchedule(request, preferredSelector, preferredExercises);
     const summary = `Goal: ${request.primaryGoal.replace('_', ' ')} | Experience: ${request.experienceLevel} | Sessions/week: ${request.sessionsPerWeek}`;
@@ -1776,6 +1761,9 @@ function startHttp() {
     });
 }
 async function main() {
+    if (process.env.KIWI_WORKOUT_NO_SERVER === '1') {
+        return;
+    }
     const transportMode = process.env.MCP_TRANSPORT ?? 'stdio';
     if (transportMode === 'http') {
         startHttp();
