@@ -1242,22 +1242,11 @@ const WORKOUT_WIDGET_HTML = `
     }
   }
 
-  .plan-header {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .plan-title {
+  .plan-tagline {
     margin: 0;
-    font-size: 1.5rem;
-    font-weight: 600;
-  }
-
-  .plan-summary {
-    margin: 0;
-    line-height: 1.5;
     font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
     color: inherit;
   }
 
@@ -1389,26 +1378,6 @@ const WORKOUT_WIDGET_HTML = `
     margin-top: 0.5rem;
   }
 
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.2rem 0.6rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    background: rgba(14, 122, 254, 0.12);
-    color: #0e7afe;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .badge {
-      background: rgba(56, 161, 255, 0.16);
-      color: #8ecbff;
-    }
-  }
 </style>
 <script type="module">
   const root = document.getElementById("kiwi-workout-root");
@@ -1558,13 +1527,10 @@ const WORKOUT_WIDGET_HTML = `
 
     clearRoot();
 
-    const header = create("section", "plan-header");
-    header.appendChild(create("span", "badge", "Workout Plan"));
-    header.appendChild(create("h1", "plan-title", "Kiwi Fitness Weekly Plan"));
-    if (plan.summary) {
-      header.appendChild(create("p", "plan-summary", plan.summary));
+    const summaryText = (plan.summary || 'Kiwi Fitness workout plan').replace(/\s+/g, ' ').trim();
+    if (summaryText.length) {
+      root.appendChild(create("p", "plan-tagline", summaryText));
     }
-    root.appendChild(header);
 
     const sessionsContainer = create("section", "sessions-grid");
     (plan.schedule || []).forEach((session) => {
