@@ -153,6 +153,8 @@ type ExercisePrescription = {
 type ExerciseOption = {
   id: string;
   name: string;
+  searchName: string;
+  searchNameNormalized: string;
   focus: FocusArea;
   primaryGoal: PrimaryGoal | 'any';
   equipmentTags: EquipmentTag[];
@@ -250,7 +252,8 @@ function mapEquipmentStringsToTags(values: string[]): Set<EquipmentTag> {
 }
 
 type RawExerciseRecord = {
-  exercise_name: string;
+  exercise_display_name: string;
+  exercise_search_name?: string;
   equipment: string;
   target_muscle_group: string;
   larg_img_1?: string;
@@ -258,7 +261,7 @@ type RawExerciseRecord = {
 };
 
 const rawExerciseRecords = (exerciseList as RawExerciseRecord[]).filter(
-  (record) => typeof record.exercise_name === 'string' && record.exercise_name.trim().length > 0
+  (record) => typeof record.exercise_display_name === 'string' && record.exercise_display_name.trim().length > 0
 );
 
 const EXERCISE_ID_SANITIZE_PATTERN = /[^a-z0-9]+/g;
@@ -402,8 +405,8 @@ const FOCUS_RULES: { focus: FocusArea; patterns: RegExp[] }[] = [
 
 function deriveFocusArea(record: RawExerciseRecord): FocusArea {
   const target = record.target_muscle_group?.toLowerCase() ?? '';
-  const name = record.exercise_name.toLowerCase();
-  const combined = `${target} ${name}`;
+  const search = (record.exercise_search_name ?? record.exercise_display_name).toLowerCase();
+  const combined = `${target} ${search}`;
 
   for (const rule of FOCUS_RULES) {
     if (rule.patterns.some((pattern) => pattern.test(combined))) {
@@ -504,7 +507,8 @@ function deriveEquipmentTags(record: RawExerciseRecord, focus: FocusArea): Equip
     .filter(Boolean);
 
   const textCandidates = tokens.length ? tokens : sourceValue ? [sourceValue] : [];
-  textCandidates.push(record.exercise_name.toLowerCase());
+  const searchName = (record.exercise_search_name ?? record.exercise_display_name).toLowerCase();
+  textCandidates.push(searchName);
 
   for (const rule of EQUIPMENT_RULES) {
     if (textCandidates.some((text) => rule.patterns.some((pattern) => pattern.test(text)))) {
@@ -634,16 +638,19 @@ function buildPrescription(focus: FocusArea, targetGroup?: string): ExercisePres
 }
 
 const exerciseLibrary: ExerciseOption[] = rawExerciseRecords.map((record) => {
-  const name = record.exercise_name.trim();
+  const displayName = record.exercise_display_name.trim();
+  const searchName = (record.exercise_search_name ?? record.exercise_display_name).trim();
   const focus = deriveFocusArea(record);
   const targetGroup = record.target_muscle_group?.trim() || undefined;
   const equipmentTags = deriveEquipmentTags(record, focus);
   const primaryGoal = derivePrimaryGoal(focus);
-  const id = uniqueExerciseId(name);
+  const id = uniqueExerciseId(searchName);
 
   return {
     id,
-    name,
+    name: displayName,
+    searchName,
+    searchNameNormalized: searchName.toLowerCase(),
     focus,
     primaryGoal,
     equipmentTags,
@@ -1069,15 +1076,15 @@ function scoreExercisesForCandidate(options: {
     }
 
     if (normalizedQuery.length) {
-      const name = exercise.name.toLowerCase();
-      if (name === normalizedQuery) {
+      const searchName = exercise.searchNameNormalized;
+      if (searchName === normalizedQuery) {
         score += 10;
-      } else if (name.includes(normalizedQuery)) {
+      } else if (searchName.includes(normalizedQuery)) {
         score += 5;
       }
 
       queryTokens.forEach((token) => {
-        if (token.length > 1 && name.includes(token)) {
+        if (token.length > 1 && searchName.includes(token)) {
           score += 2;
         }
       });
@@ -1086,6 +1093,7 @@ function scoreExercisesForCandidate(options: {
     if (normalizedQuery.length) {
       const targetGroup = exercise.targetMuscleGroup?.toLowerCase() ?? '';
       const equipmentDetail = exercise.equipmentDetail?.toLowerCase() ?? '';
+      const displayName = exercise.name.toLowerCase();
 
       if (targetGroup.includes(normalizedQuery)) {
         score += 3;
@@ -1101,6 +1109,10 @@ function scoreExercisesForCandidate(options: {
         }
 
         if (token.length > 1 && equipmentDetail.includes(token)) {
+          score += 1;
+        }
+
+        if (token.length > 1 && displayName.includes(token)) {
           score += 1;
         }
       });
