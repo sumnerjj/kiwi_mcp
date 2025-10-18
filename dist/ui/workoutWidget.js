@@ -18,7 +18,7 @@ export const WORKOUT_WIDGET_HTML = `
   .app-shell {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 0rem;
     padding: 1.25rem;
     background: rgba(255, 255, 255, 0.7);
     backdrop-filter: blur(12px);
