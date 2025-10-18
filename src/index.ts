@@ -1444,6 +1444,7 @@ const SERVER_VERSION = '1.0.0';
 const SERVER_INSTRUCTIONS = [
   'Before calling generate-workout, decide on six exercise names from the Kiwi catalog that align with the user goal and equipment. '
     + 'Include those six names in the requestedExerciseNames array so the plan can resolve them to canonical movements.',
+  'Use the exact catalog phrasing when possible (e.g., "Goblet Squat", "Romanian Deadlift"). Avoid adding sets/reps or other annotations to the exercise names so fuzzy matching succeeds.',
   'Use the kiwi-equipment-options and kiwi-target-muscle-groups resources for reference if you need canonical filter strings.',
   'Only call generate-workout after you have the final exercise list and user preferences gathered.'
 ].join(' ');
