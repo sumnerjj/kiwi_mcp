@@ -174,6 +174,7 @@ const exerciseLookupMatchShape = z.object({
     equipmentDetail: z.string().optional(),
     imageUrl: z.string().optional(),
     videoUrl: z.string().optional(),
+    popular: z.boolean().optional(),
     score: z.number()
 });
 const exerciseLookupResultShape = {
@@ -500,6 +501,78 @@ const DEFAULT_PRESCRIPTIONS = {
     conditioning: { duration: '3 rounds of 60s work / 30s rest', rest: '60s' },
     mobility: { duration: '2-3 min flow', notes: 'Move smoothly and breathe through each position.' }
 };
+const POPULAR_EXERCISE_IDS = new Set([
+    'barbell-back-squat',
+    'front-squat',
+    'zercher-squat',
+    'goblet-squat',
+    'split-squat',
+    'bulgarian-split-squat',
+    'reverse-lunge',
+    'walking-lunge',
+    'romanian-deadlift',
+    'deadlift',
+    'sumo-deadlift',
+    'hip-thrust',
+    'barbell-hip-thrust',
+    'glute-bridge',
+    'trap-bar-deadlift',
+    'kettlebell-swing',
+    'leg-press',
+    'step-up',
+    'calf-raise',
+    'bench-press',
+    'barbell-bench-press',
+    'incline-bench-press',
+    'decline-bench-press',
+    'dumbbell-bench-press',
+    'push-up',
+    'chest-fly',
+    'dumbbell-fly',
+    'cable-crossover',
+    'overhead-press',
+    'military-press',
+    'shoulder-press',
+    'arnold-press',
+    'lateral-raise',
+    'reverse-fly',
+    'face-pull',
+    'upright-row',
+    'pull-up',
+    'chin-up',
+    'lat-pulldown',
+    'bent-over-row',
+    'single-arm-row',
+    'seated-cable-row',
+    't-bar-row',
+    'inverted-row',
+    'landmine-row',
+    'hammer-curl',
+    'barbell-curl',
+    'dumbbell-curl',
+    'triceps-pushdown',
+    'skullcrusher',
+    'dip',
+    'bench-dip',
+    'plank-hold',
+    'side-plank',
+    'hollow-body-hold',
+    'russian-twist',
+    'hanging-leg-raise',
+    'bicycle-crunch',
+    'mountain-climber',
+    'burpee',
+    'battle-rope',
+    'sled-push',
+    'farmer-carry',
+    'kettlebell-clean',
+    'kettlebell-press',
+    'kettlebell-snatch',
+    'medicine-ball-slam',
+    'box-jump',
+    'jump-squat',
+    'broad-jump'
+]);
 function buildPrescription(focus, targetGroup) {
     const base = { ...DEFAULT_PRESCRIPTIONS[focus] };
     if (targetGroup && targetGroup.trim().length > 0) {
@@ -515,8 +588,9 @@ const exerciseLibrary = rawExerciseRecords.map((record) => {
     const targetGroup = record.target_muscle_group?.trim() || undefined;
     const equipmentTags = deriveEquipmentTags(record, focus);
     const primaryGoal = derivePrimaryGoal(focus);
+    const id = uniqueExerciseId(name);
     return {
-        id: uniqueExerciseId(name),
+        id,
         name,
         focus,
         primaryGoal,
@@ -527,6 +601,7 @@ const exerciseLibrary = rawExerciseRecords.map((record) => {
             imageUrl: record.larg_img_1?.trim() || undefined,
             videoUrl: record.video_src?.trim() || undefined
         },
+        popular: POPULAR_EXERCISE_IDS.has(id),
         prescription: buildPrescription(focus, targetGroup)
     };
 });
@@ -556,21 +631,23 @@ function buildPlanPreferences(request) {
     };
 }
 function preferenceScore(exercise, planPreferences) {
-    if (!planPreferences) {
-        return 0;
-    }
     let score = 0;
-    if (planPreferences.muscleGroups.size) {
-        const muscleKeys = expandPreferenceKeys(exercise.targetMuscleGroup);
-        if (muscleKeys.some((key) => planPreferences.muscleGroups.has(key))) {
-            score += 4;
+    if (planPreferences) {
+        if (planPreferences.muscleGroups.size) {
+            const muscleKeys = expandPreferenceKeys(exercise.targetMuscleGroup);
+            if (muscleKeys.some((key) => planPreferences.muscleGroups.has(key))) {
+                score += 4;
+            }
+        }
+        if (planPreferences.equipment.size) {
+            const equipmentKeys = expandPreferenceKeys(exercise.equipmentDetail);
+            if (equipmentKeys.some((key) => planPreferences.equipment.has(key))) {
+                score += 3;
+            }
         }
     }
-    if (planPreferences.equipment.size) {
-        const equipmentKeys = expandPreferenceKeys(exercise.equipmentDetail);
-        if (equipmentKeys.some((key) => planPreferences.equipment.has(key))) {
-            score += 3;
-        }
+    if (exercise.popular) {
+        score += 5;
     }
     return score;
 }
@@ -629,7 +706,8 @@ function ensureExercisesHaveImages(exercises, focus, count, equipment) {
         return withImages.slice(0, count);
     }
     const needed = count - withImages.length;
-    const candidates = exerciseLibrary.filter((exercise) => {
+    const candidates = exerciseLibrary
+        .filter((exercise) => {
         if (!exercise.media?.imageUrl) {
             return false;
         }
@@ -643,13 +721,21 @@ function ensureExercisesHaveImages(exercises, focus, count, equipment) {
             return false;
         }
         return true;
+    })
+        .sort((a, b) => {
+        const popDelta = Number(Boolean(b.popular)) - Number(Boolean(a.popular));
+        if (popDelta !== 0) {
+            return popDelta;
+        }
+        return a.name.localeCompare(b.name);
     });
     const extras = candidates.slice(0, needed);
     if (withImages.length + extras.length >= count) {
         return [...withImages, ...extras].slice(0, count);
     }
     const remainingNeeded = count - (withImages.length + extras.length);
-    const focusMatches = exerciseLibrary.filter((exercise) => {
+    const focusMatches = exerciseLibrary
+        .filter((exercise) => {
         if (!exercise.media?.imageUrl) {
             return false;
         }
@@ -663,13 +749,21 @@ function ensureExercisesHaveImages(exercises, focus, count, equipment) {
             return false;
         }
         return true;
+    })
+        .sort((a, b) => {
+        const popDelta = Number(Boolean(b.popular)) - Number(Boolean(a.popular));
+        if (popDelta !== 0) {
+            return popDelta;
+        }
+        return a.name.localeCompare(b.name);
     });
     const fallbackExtras = focusMatches.slice(0, remainingNeeded);
     if (withImages.length + extras.length + fallbackExtras.length >= count) {
         return [...withImages, ...extras, ...fallbackExtras].slice(0, count);
     }
     const finalNeeded = count - (withImages.length + extras.length + fallbackExtras.length);
-    const anyImage = exerciseLibrary.filter((exercise) => {
+    const anyImage = exerciseLibrary
+        .filter((exercise) => {
         if (!exercise.media?.imageUrl) {
             return false;
         }
@@ -683,6 +777,13 @@ function ensureExercisesHaveImages(exercises, focus, count, equipment) {
             return false;
         }
         return true;
+    })
+        .sort((a, b) => {
+        const popDelta = Number(Boolean(b.popular)) - Number(Boolean(a.popular));
+        if (popDelta !== 0) {
+            return popDelta;
+        }
+        return a.name.localeCompare(b.name);
     });
     const finalExtras = anyImage.slice(0, finalNeeded);
     return [...withImages, ...extras, ...fallbackExtras, ...finalExtras].slice(0, count);
@@ -795,6 +896,9 @@ function scoreExercisesForCandidate(options) {
                 score += 4;
             }
         }
+        if (exercise.popular) {
+            score += 5;
+        }
         if (normalizedQuery.length) {
             const name = exercise.name.toLowerCase();
             if (name === normalizedQuery) {
@@ -845,6 +949,7 @@ function scoreExercisesForCandidate(options) {
         equipmentDetail: exercise.equipmentDetail,
         imageUrl: exercise.media?.imageUrl,
         videoUrl: exercise.media?.videoUrl,
+        popular: Boolean(exercise.popular),
         score
     }));
 }
@@ -1541,7 +1646,8 @@ server.registerTool('exercise-lookup', {
                 `id: ${match.id}`,
                 match.targetMuscleGroup ? `target: ${match.targetMuscleGroup}` : undefined,
                 match.equipmentDetail ? `equipment: ${match.equipmentDetail}` : undefined,
-                match.equipmentTags.length ? `tags: ${match.equipmentTags.join('/')}` : undefined
+                match.equipmentTags.length ? `tags: ${match.equipmentTags.join('/')}` : undefined,
+                match.popular ? 'popular' : undefined
             ].filter(Boolean);
             lines.push(`    ${index + 1}. ${match.name} (${match.focusArea}) — ${detailParts.join(', ') || 'no additional metadata'}`);
         });
