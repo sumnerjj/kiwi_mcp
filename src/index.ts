@@ -1798,6 +1798,7 @@ server.registerTool(
     console.log('[generate-workout] response payload', JSON.stringify(plan, null, 2));
 
     let responseText = renderPlanAsMarkdown(plan);
+    console.log('responseText', responseText);
     if (resolution.unmatched.length) {
       responseText = `**Note:** Unable to find canonical matches for: ${resolution.unmatched.join(', ')}.\n\n${responseText}`;
     }

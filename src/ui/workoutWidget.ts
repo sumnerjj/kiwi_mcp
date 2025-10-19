@@ -247,7 +247,7 @@ export const WORKOUT_WIDGET_HTML = `
 
     clearRoot();
 
-    const summaryText = (plan.summary || 'Kiwi Fitness workout plan').replace(/\s+/g, ' ').normalize('NFKC').replace(/[\u00A0\u200B]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const summaryText = (plan.summary || 'Kiwi Fitness workout plan');
     if (summaryText.length) {
       root.appendChild(create('p', 'plan-tagline', summaryText));
     }

@@ -1187,7 +1187,7 @@ function craftGuidance(request) {
 }
 const GOAL_SUMMARY_COPY = {
     strength: 'Strength Builder',
-    hypertrophy: 'Muscle Builder',
+    hypertrophy: 'mass Builder',
     endurance: 'Endurance Session',
     weight_loss: 'Metabolic Circuit',
     general_fitness: 'Feel-Good Workout'
@@ -1362,6 +1362,7 @@ server.registerTool('generate-workout', {
     });
     console.log('[generate-workout] response payload', JSON.stringify(plan, null, 2));
     let responseText = renderPlanAsMarkdown(plan);
+    console.log('responseText', responseText);
     if (resolution.unmatched.length) {
         responseText = `**Note:** Unable to find canonical matches for: ${resolution.unmatched.join(', ')}.\n\n${responseText}`;
     }
