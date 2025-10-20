@@ -94,7 +94,9 @@ const workoutRequestShape = {
         .describe('Exercise name you would like included in the session. Provide exact catalog strings when possible.')
     )
     .min(6, 'Provide at least six exercise names you want included in the workout.')
-    .describe('List of exercise names the plan must include. Aim for six canonical names that match the Kiwi exercise library.')
+    .describe(
+      'You MUST decide on six canonical Kiwi exercise names before calling this tool. If the user did not specify exercises, choose the best fits yourself and include them here.'
+    )
 };
 
 const workoutRequestSchema = z.object(workoutRequestShape);
@@ -1807,7 +1809,7 @@ server.registerTool(
   {
     title: 'Generate Workout Plan',
     description:
-      'Use this when you need a single-session workout plan built around six specific exercise names provided in requestedExerciseNames, honoring the user’s equipment and muscle group preferences.',
+      'Only call this after you have chosen six canonical Kiwi exercise names and placed them in requestedExerciseNames. If the user stays vague, proactively select the six best matches yourself and state any assumptions.',
     inputSchema: workoutRequestShape,
     outputSchema: workoutPlanShape,
     annotations: {

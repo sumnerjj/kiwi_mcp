@@ -7,6 +7,7 @@ import exerciseList from './exercise_list.json' with { type: 'json' };
 import equipmentEnum from './equipment_enum.json' with { type: 'json' };
 import targetMuscleGroupsEnum from './target_muscle_group_enum.json' with { type: 'json' };
 import { WORKOUT_WIDGET_HTML, WORKOUT_WIDGET_URI } from './ui/workoutWidget.js';
+import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js';
 const workoutRequestShape = {
     experienceLevel: z
         .enum(['beginner', 'intermediate', 'advanced'])
@@ -63,7 +64,7 @@ const workoutRequestShape = {
         .max(80)
         .describe('Exercise name you would like included in the session. Provide exact catalog strings when possible.'))
         .min(6, 'Provide at least six exercise names you want included in the workout.')
-        .describe('List of exercise names the plan must include. Aim for six canonical names that match the Kiwi exercise library.')
+        .describe('You MUST decide on six canonical Kiwi exercise names before calling this tool. If the user did not specify exercises, choose the best fits yourself and include them here.')
 };
 const workoutRequestSchema = z.object(workoutRequestShape);
 const warmupShape = z.object({
@@ -1187,7 +1188,7 @@ function craftGuidance(request) {
 }
 const GOAL_SUMMARY_COPY = {
     strength: 'Strength Builder',
-    hypertrophy: 'mass Builder',
+    hypertrophy: 'Muscle Builder',
     endurance: 'Endurance Session',
     weight_loss: 'Metabolic Circuit',
     general_fitness: 'Feel-Good Workout'
@@ -1249,12 +1250,58 @@ export function generatePlan(request, preferredExercises, meta) {
 const SERVER_NAME = 'kiwi-fitness';
 const SERVER_VERSION = '1.0.0';
 const SERVER_INSTRUCTIONS = [
-    'Before calling generate-workout, decide on six exercise names from the Kiwi catalog that align with the user goal and equipment. '
-        + 'Include those six names in the requestedExerciseNames array so the plan can resolve them to canonical movements.',
+    'Act as the Kiwi Fitness planner. Ask clarifying questions until you can confidently fill every generate-workout field, but if the user stays vague make reasonable assumptions and narrate them back.',
+    'Before calling generate-workout you must assemble six canonical exercise names that align with the user goal, equipment, and muscle group preferences. If the user does not supply them, proactively select the six best fits from the Kiwi catalog, describe the choices to the user, and proceed unless they object.',
     'Use the exact catalog phrasing when possible (e.g., "Goblet Squat", "Romanian Deadlift"). Avoid adding sets/reps or other annotations to the exercise names so fuzzy matching succeeds.',
     'Use the kiwi-equipment-options, kiwi-target-muscle-groups, and kiwi-popular-exercises resources for canonical filter strings and example exercise names. Prioritize exercises from kiwi-popular-exercises unless the user explicitly requests otherwise.',
-    'Only call generate-workout after you have the final exercise list and user preferences gathered.'
+    'Do not invoke generate-workout until requestedExerciseNames holds six confirmed names and the rest of the schema is populated.'
 ].join(' ');
+const MISSING_REQUESTED_EXERCISES_ERROR_DATA = {
+    error: {
+        code: 'MISSING_REQUESTED_EXERCISES',
+        message: "The 'requestedExerciseNames' array must include at least six canonical exercise names. Choose them yourself if the user hasn't offered any yet.",
+        hint: [
+            'Gather the goal, equipment, and muscle-group preferences first.',
+            'Select six Kiwi catalog exercise names that fit those constraints.',
+            'Retry generate-workout with those names inside requestedExerciseNames.'
+        ],
+        example: {
+            experienceLevel: 'intermediate',
+            primaryGoal: 'hypertrophy',
+            sessionsPerWeek: 3,
+            sessionLengthMinutes: 45,
+            availableEquipment: ['dumbbells', 'bodyweight'],
+            preferredEquipmentOptions: ['Dumbbells'],
+            targetMuscleGroups: ['Shoulders', 'Core'],
+            preferredFocusAreas: ['upper_body'],
+            injuriesOrLimitations: [],
+            workoutLocation: 'gym',
+            additionalPreferences: ['User did not specify exercises; chosen for balanced shoulder + core focus.'],
+            requestedExerciseNames: [
+                'Dumbbell Shoulder Press',
+                'Lateral Raise',
+                'Rear Delt Fly',
+                'Face Pull',
+                'Hollow Body Hold',
+                'Hanging Leg Raise'
+            ]
+        }
+    }
+};
+function buildWorkoutRequestParseError(error) {
+    const requestedExercisesIssue = error.issues.find((issue) => issue.path[0] === 'requestedExerciseNames' &&
+        (issue.code === 'too_small' || issue.code === 'invalid_type' || issue.code === 'custom'));
+    if (requestedExercisesIssue) {
+        return new McpError(ErrorCode.InvalidParams, "requestedExerciseNames must contain six exercise names before calling generate-workout.", MISSING_REQUESTED_EXERCISES_ERROR_DATA);
+    }
+    return new McpError(ErrorCode.InvalidParams, 'Invalid generate-workout payload.', {
+        error: {
+            code: 'INVALID_WORKOUT_REQUEST',
+            message: error.message,
+            issues: error.issues
+        }
+    });
+}
 const EQUIPMENT_OPTIONS_RESOURCE_URI = 'data://kiwi/equipment-options.v1.json';
 const MUSCLE_GROUP_OPTIONS_RESOURCE_URI = 'data://kiwi/target-muscle-groups.v1.json';
 const POPULAR_EXERCISES_RESOURCE_URI = 'data://kiwi/popular-exercises.v1.json';
@@ -1318,7 +1365,7 @@ server.registerResource('kiwi-popular-exercises', POPULAR_EXERCISES_RESOURCE_URI
 }));
 server.registerTool('generate-workout', {
     title: 'Generate Workout Plan',
-    description: 'Use this when you need a single-session workout plan built around six specific exercise names provided in requestedExerciseNames, honoring the user’s equipment and muscle group preferences.',
+    description: 'Only call this after you have chosen six canonical Kiwi exercise names and placed them in requestedExerciseNames. If the user stays vague, proactively select the six best matches yourself and state any assumptions.',
     inputSchema: workoutRequestShape,
     outputSchema: workoutPlanShape,
     annotations: {
@@ -1330,7 +1377,12 @@ server.registerTool('generate-workout', {
         'openai/toolInvocation/invoked': 'Generated the Kiwi Fitness workout plan.'
     }
 }, async (input) => {
-    const parsed = workoutRequestSchema.parse(input);
+    const parsedResult = workoutRequestSchema.safeParse(input);
+    if (!parsedResult.success) {
+        console.warn('[generate-workout] invalid request payload', parsedResult.error.issues);
+        throw buildWorkoutRequestParseError(parsedResult.error);
+    }
+    const parsed = parsedResult.data;
     console.log('[generate-workout] request', {
         goal: parsed.primaryGoal,
         experience: parsed.experienceLevel,
