@@ -7,6 +7,7 @@ import exerciseList from './exercise_list.json' with { type: 'json' };
 import equipmentEnum from './equipment_enum.json' with { type: 'json' };
 import targetMuscleGroupsEnum from './target_muscle_group_enum.json' with { type: 'json' };
 import { WORKOUT_WIDGET_HTML, WORKOUT_WIDGET_URI } from './ui/workoutWidget.js';
+import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js';
 
 type EquipmentTag =
   | 'bodyweight'
@@ -1655,6 +1656,64 @@ const SERVER_INSTRUCTIONS = [
   'Do not invoke generate-workout until requestedExerciseNames holds six confirmed names and the rest of the schema is populated.'
 ].join(' ');
 
+const MISSING_REQUESTED_EXERCISES_ERROR_DATA = {
+  error: {
+    code: 'MISSING_REQUESTED_EXERCISES',
+    message:
+      "The 'requestedExerciseNames' array must include at least six canonical exercise names. Choose them yourself if the user hasn't offered any yet.",
+    hint: [
+      'Gather the goal, equipment, and muscle-group preferences first.',
+      'Select six Kiwi catalog exercise names that fit those constraints.',
+      'Retry generate-workout with those names inside requestedExerciseNames.'
+    ],
+    example: {
+      experienceLevel: 'intermediate',
+      primaryGoal: 'hypertrophy',
+      sessionsPerWeek: 3,
+      sessionLengthMinutes: 45,
+      availableEquipment: ['dumbbells', 'bodyweight'],
+      preferredEquipmentOptions: ['Dumbbells'],
+      targetMuscleGroups: ['Shoulders', 'Core'],
+      preferredFocusAreas: ['upper_body'],
+      injuriesOrLimitations: [],
+      workoutLocation: 'gym',
+      additionalPreferences: ['User did not specify exercises; chosen for balanced shoulder + core focus.'],
+      requestedExerciseNames: [
+        'Dumbbell Shoulder Press',
+        'Lateral Raise',
+        'Rear Delt Fly',
+        'Face Pull',
+        'Hollow Body Hold',
+        'Hanging Leg Raise'
+      ]
+    }
+  }
+} as const;
+
+function buildWorkoutRequestParseError(error: z.ZodError): McpError {
+  const requestedExercisesIssue = error.issues.find(
+    (issue) =>
+      issue.path[0] === 'requestedExerciseNames' &&
+      (issue.code === 'too_small' || issue.code === 'invalid_type' || issue.code === 'custom')
+  );
+
+  if (requestedExercisesIssue) {
+    return new McpError(
+      ErrorCode.InvalidParams,
+      "requestedExerciseNames must contain six exercise names before calling generate-workout.",
+      MISSING_REQUESTED_EXERCISES_ERROR_DATA
+    );
+  }
+
+  return new McpError(ErrorCode.InvalidParams, 'Invalid generate-workout payload.', {
+    error: {
+      code: 'INVALID_WORKOUT_REQUEST',
+      message: error.message,
+      issues: error.issues
+    }
+  });
+}
+
 const EQUIPMENT_OPTIONS_RESOURCE_URI = 'data://kiwi/equipment-options.v1.json';
 const MUSCLE_GROUP_OPTIONS_RESOURCE_URI = 'data://kiwi/target-muscle-groups.v1.json';
 const POPULAR_EXERCISES_RESOURCE_URI = 'data://kiwi/popular-exercises.v1.json';
@@ -1761,7 +1820,14 @@ server.registerTool(
     }
   },
   async (input) => {
-    const parsed = workoutRequestSchema.parse(input);
+    const parsedResult = workoutRequestSchema.safeParse(input);
+
+    if (!parsedResult.success) {
+      console.warn('[generate-workout] invalid request payload', parsedResult.error.issues);
+      throw buildWorkoutRequestParseError(parsedResult.error);
+    }
+
+    const parsed = parsedResult.data;
     console.log('[generate-workout] request', {
       goal: parsed.primaryGoal,
       experience: parsed.experienceLevel,
