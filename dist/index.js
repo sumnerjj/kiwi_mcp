@@ -537,6 +537,7 @@ export const exerciseLibrary = rawExerciseRecords.map((record) => {
     const equipmentTags = deriveEquipmentTags(record, focus);
     const primaryGoal = derivePrimaryGoal(focus);
     const id = uniqueExerciseId(searchName);
+    const isPopular = record.popular === true;
     return {
         id,
         name: displayName,
@@ -551,15 +552,15 @@ export const exerciseLibrary = rawExerciseRecords.map((record) => {
             imageUrl: record.larg_img_1?.trim() || undefined,
             videoUrl: record.video_src?.trim() || undefined
         },
-        popular: POPULAR_EXERCISE_IDS.has(id),
+        popular: isPopular,
         prescription: buildPrescription(focus, targetGroup)
     };
 });
 const EXERCISES_BY_ID = new Map(exerciseLibrary.map((exercise) => [exercise.id, exercise]));
 const POPULAR_EXERCISES_PAYLOAD = exerciseLibrary
-    .filter((exercise) => POPULAR_EXERCISE_IDS.has(exercise.id))
+    .filter((exercise) => exercise.popular)
     .map((exercise) => ({
-    exerciseName: exercise.searchName,
+    exerciseName: exercise.searchName
 }))
     .sort((a, b) => a.exerciseName.localeCompare(b.exerciseName));
 export function normalizeEquipment(input) {

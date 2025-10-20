@@ -4,6 +4,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "",
   "larg_img_1": "https://app.exrx.net/upload/images/5cf9d06b2b7ac.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/158179599.m3u8?s=78e7f924e631360147bcb72e8d62649d63825f9a&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Burpee (advanced)",
@@ -25,6 +26,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "",
   "larg_img_1": "https://app.exrx.net/upload/images/5b2a5294930d8.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/158339014.m3u8?s=9019e33db4fcf5c743b9d7e1e65ec7e748f6967e&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Alternating Hop Side Swing",
@@ -445,6 +447,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Anterior Deltoid",
   "larg_img_1": "https://app.exrx.net/upload/images/5b536faa6d8aa.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157022966.m3u8?s=e65aca9e0996d0b4ad5f88e4d1539be926aae844&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Seated Military Press",
@@ -466,6 +469,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Anterior Deltoid",
   "larg_img_1": "https://app.exrx.net/upload/images/5b54b262403d1.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157023016.m3u8?s=78e731196155981408f3dbc9e1532b89ef80c31e&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Alternating Incline Front Raise",
@@ -480,6 +484,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Anterior Deltoid",
   "larg_img_1": "https://app.exrx.net/upload/images/5b54af6ee8f71.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157023013.m3u8?s=1a2488cf669022a3c608053af57401cdb6e11a8d&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Front Raise",
@@ -487,6 +492,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Anterior Deltoid",
   "larg_img_1": "https://app.exrx.net/upload/images/5b54b12bb2662.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157023038.m3u8?s=c3efd1dd3aca9e98442f7c7f2b74b88c83422994&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "One Arm Shoulder Press",
@@ -501,6 +507,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Anterior Deltoid",
   "larg_img_1": "https://app.exrx.net/upload/images/5b54b5cb5a52a.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157023042.m3u8?s=08b8c5f3b7673812bdb951488e2e64dfc8c33c97&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Barbell Behind Neck Press",
@@ -519,6 +526,8 @@
 }, {
   "exercise_display_name": "Behind Neck Press",
   "exercise_search_name": "Lever (plate loaded) Behind Neck Press",
+  "popular": true,
+  "popular": true,
   "equipment": "Lever (plate loaded)",
   "target_muscle_group": "Anterior Deltoid",
   "larg_img_1": "https://app.exrx.net/upload/images/5b54d2342c8d2.jpg",
@@ -767,6 +776,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Lateral Deltoid",
   "larg_img_1": "https://app.exrx.net/upload/images/5b59ef8e97b6f.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156565434.m3u8?s=fc92143856e0ac67027efa76c63760bff0f79c56&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Lying Lateral Raise",
@@ -802,6 +812,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Lateral Deltoid",
   "larg_img_1": "https://app.exrx.net/upload/images/5b59f64305dec.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156565466.m3u8?s=361a7c0a42135d2987c3e6d81c89ba314c51e199&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Barbell Upright Row",
@@ -858,6 +869,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Posterior Deltoid",
   "larg_img_1": "https://app.exrx.net/upload/images/5b6079e29b252.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157027878.m3u8?s=e08c7fd2058e8408b5940c428447905cb232989b&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Rear Delt Row",
@@ -865,6 +877,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Posterior Deltoid",
   "larg_img_1": "https://app.exrx.net/upload/images/5b607b9410b55.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157027884.m3u8?s=d015650ee1a009dd882cae74ff8ef6b5616d7ef9&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "One Arm Rear Delt Row",
@@ -921,6 +934,7 @@
   "equipment": "Cable",
   "target_muscle_group": "Posterior Deltoid",
   "larg_img_1": "https://app.exrx.net/upload/images/5b6080cb40027.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157027916.m3u8?s=f88a883ee5634ca64cadbd87f8fca390ed0be339&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Seated Rear Delt Row (stirrups)",
@@ -1054,6 +1068,7 @@
   "equipment": "Lever (plate loaded)",
   "target_muscle_group": "Posterior Deltoid",
   "larg_img_1": "https://app.exrx.net/upload/images/5b61e00340464.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157028001.m3u8?s=ef1f0ee029e138b5f180a75ccdff130c1cc0d0e0&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Lying Rear Lateral Raise",
@@ -1145,6 +1160,7 @@
   "equipment": "Cable",
   "target_muscle_group": "Supraspinatus",
   "larg_img_1": "https://app.exrx.net/upload/images/5b64887fbf1f2.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157901360.m3u8?s=32d861ab888ac72e47c231d638dabba77434facb&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Seated Front Lateral Raise",
@@ -1159,6 +1175,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Supraspinatus",
   "larg_img_1": "https://app.exrx.net/upload/images/5b65beb8806df.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157901363.m3u8?s=5aabc959d2a6e2ab8dca8e92b1300ffa3925cefb&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Neck Flexion",
@@ -1467,6 +1484,7 @@
   "equipment": "Sled",
   "target_muscle_group": "Miscellaneous",
   "larg_img_1": "https://app.exrx.net/upload/images/5b5347d763f1a.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156998426.m3u8?s=0d1c28ec3b62bb313b83c73e808a7f438b3b4423&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Tire Flip",
@@ -1516,6 +1534,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "",
   "larg_img_1": "https://app.exrx.net/upload/images/5b366b4806a8d.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/158475089.m3u8?s=71bce11a3889dab9238dcddbb91dc6cad3a1e0c7&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Hurdle Jumps",
@@ -1628,6 +1647,7 @@
   "equipment": "Kettlebell",
   "target_muscle_group": "Miscellaneous",
   "larg_img_1": "https://app.exrx.net/upload/images/5b4b5f854e9f0.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156529702.m3u8?s=29f75a7794f87df30723597f556beecc19f116b2&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Swing",
@@ -1635,6 +1655,7 @@
   "equipment": "Kettlebell",
   "target_muscle_group": "Miscellaneous",
   "larg_img_1": "https://app.exrx.net/upload/images/5b4b5e659f0c4.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156529672.m3u8?s=c93c255727bae55caafb19cb807ecea74810314e&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Two Arm Swing",
@@ -1642,6 +1663,7 @@
   "equipment": "Kettlebell",
   "target_muscle_group": "Miscellaneous",
   "larg_img_1": "https://app.exrx.net/upload/images/5b460f8bb0a18.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156529704.m3u8?s=a5707176f79030b3a179a66c60f774b4d6545945&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Two Arm Swing Catch",
@@ -1684,6 +1706,7 @@
   "equipment": "Kettlebell",
   "target_muscle_group": "Miscellaneous",
   "larg_img_1": "https://app.exrx.net/upload/images/5b4b740482dd3.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156529674.m3u8?s=674eb1c9ec151d4d2b551c90af62ad0d5691f7f7&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Clean",
@@ -1705,6 +1728,7 @@
   "equipment": "Kettlebell",
   "target_muscle_group": "Miscellaneous",
   "larg_img_1": "https://app.exrx.net/upload/images/5b2e719329fc3.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156529668.m3u8?s=e50289d91374568bb0ffa6390e05c442edb7b7aa&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Press",
@@ -1712,6 +1736,7 @@
   "equipment": "Kettlebell",
   "target_muscle_group": "Miscellaneous",
   "larg_img_1": "https://app.exrx.net/upload/images/5b46083e01738.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156529660.m3u8?s=66a1e4e80877444ec1f586561e7f1c47a99bcfee&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Sumo Deadlift",
@@ -1747,6 +1772,7 @@
   "equipment": "Machine-assisted",
   "target_muscle_group": "Triceps Brachii",
   "larg_img_1": "https://app.exrx.net/upload/images/5b65cc1f812a8.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157915157.m3u8?s=1f2b721bac218f7695a5b37b7c2c6f36125e51a7&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Triceps Dip (kneeling)",
@@ -1754,6 +1780,7 @@
   "equipment": "Machine-assisted",
   "target_muscle_group": "Triceps Brachii",
   "larg_img_1": "https://app.exrx.net/upload/images/5b65cc85e7fd8.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157915156.m3u8?s=ca0d1fc08c21e891bc68671b71ac7485b191865e&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Close Grip Bench Press",
@@ -1796,6 +1823,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Triceps Brachii",
   "larg_img_1": "https://app.exrx.net/upload/images/5b65d85a433f4.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157917222.m3u8?s=17c503fa290aa4f5cb4ecda7d34ec4176a4e79df&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Triceps Extension",
@@ -1803,6 +1831,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Triceps Brachii",
   "larg_img_1": "https://app.exrx.net/upload/images/5b65d9aaeca25.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157917053.m3u8?s=8c1ca02ddd9605bb93223d50e66b1c078c7598ee&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Alternating Seated Pushdown",
@@ -1894,6 +1923,7 @@
   "equipment": "Cable",
   "target_muscle_group": "Triceps Brachii",
   "larg_img_1": "https://app.exrx.net/upload/images/5b672b154f234.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/158011314.m3u8?s=1fb5cf09ac655e4d54dd831f1253dcc41dc9fccc&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Pushdown (forward leaning)",
@@ -1964,6 +1994,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Triceps Brachii",
   "larg_img_1": "https://app.exrx.net/upload/images/5b6d91dc01208.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/158018416.m3u8?s=28848b92068d41ff27dc6ab2946573357dfcd1c5&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Lying Triceps Extension",
@@ -2125,6 +2156,7 @@
   "equipment": "Weighted",
   "target_muscle_group": "Triceps Brachii",
   "larg_img_1": "https://app.exrx.net/upload/images/5b744788ddd65.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/158024661.m3u8?s=e9ef143221cd0431a09874717fc5c4ce73031a7e&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Bench Dip",
@@ -2132,6 +2164,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "Triceps Brachii",
   "larg_img_1": "https://app.exrx.net/upload/images/5b74484aa0617.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157917871.m3u8?s=34c67fcdedd9164d964e38305ca8e84ae9a556fd&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Bench Dip (heels on floor)",
@@ -2188,6 +2221,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "Triceps Brachii",
   "larg_img_1": "https://app.exrx.net/upload/images/5b744f751ef08.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/158024633.m3u8?s=0260a52ece5ebd76c6910180443747c1d1a1d758&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Triceps Dip (bent knees between benches)",
@@ -2216,6 +2250,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Biceps Brachii",
   "larg_img_1": "https://app.exrx.net/upload/images/5b7ae6f531d9c.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157017809.m3u8?s=11bdbff51b1a6b6e75ddc180837341d41ceba2a4&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Drag Curl",
@@ -2272,6 +2307,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Biceps Brachii",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8d5edba98dd.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157017823.m3u8?s=6ee2160dc18fc16799655d91020d85638730e1ad&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Incline Curl",
@@ -2279,6 +2315,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Biceps Brachii",
   "larg_img_1": "https://app.exrx.net/upload/images/616fc01133c7e.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157017822.m3u8?s=4baaa9ec2869fb46ccc5ef80908215ae264432e2&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Alternating Curl",
@@ -2300,6 +2337,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Brachialis",
   "larg_img_1": "https://app.exrx.net/upload/images/5b802e9d1c6ba.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157019803.m3u8?s=00fefaa3020452b478eb7cf54b1e97189b0737da&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Prone Incline Curl",
@@ -2363,6 +2401,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Brachialis",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8e3aea42049.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157019825.m3u8?s=f9b68814a02a447c7bf3b686cc06e46853d6cbbf&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Preacher Curl",
@@ -2419,6 +2458,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Brachioradialis",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8d47aac6312.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156552497.m3u8?s=769e6fe0565c7d14d8be468a4a3018f371e5bb36&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Reverse Preacher Curl",
@@ -2454,6 +2494,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Brachioradialis",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8e40b63f0d6.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156552518.m3u8?s=dbfbe3121f6d1d7af8076617e40d46327c9a59b5&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Hammer Preacher Curl",
@@ -2517,6 +2558,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Wrist Flexors",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8e4677d6a07.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/158172287.m3u8?s=1e40612d9c8c6878d8fa76923789f54ee597aaca&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Grip",
@@ -2727,6 +2769,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "General Back",
   "larg_img_1": "https://app.exrx.net/upload/images/5d06f96d665a9.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157005357.m3u8?s=4d388d0e45a777c2e1816ccfacbb1f828aaab20c&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Cambered Barbell Lying Row",
@@ -2818,6 +2861,7 @@
   "equipment": "Cable",
   "target_muscle_group": "General Back",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8f65e1ed8e0.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157005382.m3u8?s=b95920505234d28e6dd3d3a4fdc02fa54480b24a&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Wide Grip Seated Row",
@@ -2825,6 +2869,7 @@
   "equipment": "Cable",
   "target_muscle_group": "General Back",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8f661aeee9a.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157005423.m3u8?s=0c0bf4869827bac6896f237e4745cfa9f6ab0163&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Standing Row",
@@ -2881,6 +2926,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "General Back",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8f6846b247f.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157005415.m3u8?s=e464f8f105e2c6748bf5aeecd65023362b24b53a&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Lying Row",
@@ -3021,6 +3067,7 @@
   "equipment": "Lever (plate loaded)",
   "target_muscle_group": "General Back",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8f72206a11d.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157005424.m3u8?s=5c06a4a542705f9f89e126308fb731fcbc1dc3bb&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Incline Row",
@@ -3189,6 +3236,7 @@
   "equipment": "Machine-assisted",
   "target_muscle_group": "Latissimus Dorsi and Teres Major",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8fa8d98722b.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157438916.m3u8?s=199564728261728ccf338ae628cd3e3e1061d6aa&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Pull-up (open-centered bar, standing)",
@@ -3217,6 +3265,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Latissimus Dorsi and Teres Major",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8fa996065fa.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157438926.m3u8?s=cf4e92739704b8e9abf77e6c198e4c70643600dc&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Alternating Close Grip Pulldown",
@@ -3245,6 +3294,7 @@
   "equipment": "Cable",
   "target_muscle_group": "Latissimus Dorsi and Teres Major",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8faaaa256a8.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157445439.m3u8?s=27b5e50f8a086238817f19fe4dedd3154d298e8f&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Close Grip Pulldown (stirrups)",
@@ -3455,6 +3505,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "Latissimus Dorsi and Teres Major",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8fb4b5d35f7.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157445495.m3u8?s=ff61f7dc52ed436f7f63ae8fee042c282e1cd818&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Parallel Close Grip Pull-up",
@@ -3469,6 +3520,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "Latissimus Dorsi and Teres Major",
   "larg_img_1": "https://app.exrx.net/upload/images/649bfcfeab328.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157580274.m3u8?s=bb899357d123ae99796290bf6a5d2abf0e528f35&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Neutral Grip Pull-up",
@@ -3497,6 +3549,7 @@
   "equipment": "Weighted",
   "target_muscle_group": "Latissimus Dorsi and Teres Major",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8fd2ceef4b3.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157580307.m3u8?s=12d42744aef46eb9570c7f3f5a6c814049d0078c&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Neutral Grip Pull-up",
@@ -3602,6 +3655,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Trapezius Upper Fibers and Levator Scapulae",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8fdcc649af4.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157910333.m3u8?s=1d3f724fc840ce2bcfe91a15b61e8ba7f5e7583e&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Barbell Shrug",
@@ -3686,6 +3740,7 @@
   "equipment": "Cable",
   "target_muscle_group": "Infraspinatus and Teres Minor",
   "larg_img_1": "https://app.exrx.net/upload/images/5b908448e0fec.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156943746.m3u8?s=21e9af1a900308251d16120b24f0276c29df5534&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Upright Shoulder External Rotation",
@@ -3784,6 +3839,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Pectoralis Major, Clavicular",
   "larg_img_1": "https://app.exrx.net/upload/images/5b9342177fecb.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156957753.m3u8?s=1479035d66122f9ae3b9f1cf19427f596d5b1886&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Bar Standing Incline Chest Press",
@@ -3826,6 +3882,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Pectoralis Major, Clavicular",
   "larg_img_1": "https://app.exrx.net/upload/images/5b934467f2a82.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156957797.m3u8?s=e8ec9dc6da38745807532b02238319e175a67f0e&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Incline Fly",
@@ -3833,6 +3890,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Pectoralis Major, Clavicular",
   "larg_img_1": "https://app.exrx.net/upload/images/5b93448ba5e36.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156957801.m3u8?s=1fdb9ca65babbb9553ced273644f6692d6136ccf&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Alternating Incline Chest Press",
@@ -3903,6 +3961,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "Pectoralis Major, Clavicular",
   "larg_img_1": "https://app.exrx.net/upload/images/5b93482850234.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156957795.m3u8?s=37d5ad4464080d9149c790fbd8856d4efbeae658&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Chest Dip",
@@ -3924,6 +3983,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "General Chest / Pectoralis Major, Sternal",
   "larg_img_1": "https://app.exrx.net/upload/images/5b93e3ead965f.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157708904.m3u8?s=cff5cbb35a8a9b7f27683fd3d0756cb029ce65d4&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Bench Press (power lift)",
@@ -4064,6 +4124,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "General Chest / Pectoralis Major, Sternal",
   "larg_img_1": "https://app.exrx.net/upload/images/5b93ebf12ffef.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157716612.m3u8?s=0bfc4fb82fc3f3403de84bca29c458f8f7940355&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Decline Bench Press",
@@ -4071,6 +4132,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "General Chest / Pectoralis Major, Sternal",
   "larg_img_1": "https://app.exrx.net/upload/images/5b93ec3d71f00.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157716615.m3u8?s=6cd30d9b73fd036d0a0a057ecdc5348a2d3fa9b4&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Decline Fly",
@@ -4085,6 +4147,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "General Chest / Pectoralis Major, Sternal",
   "larg_img_1": "https://app.exrx.net/upload/images/5b93ecdc2ef7d.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157716619.m3u8?s=f2e79f1d51d9e3964b84437f62c4f03cbce3a781&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Pullover",
@@ -4092,6 +4155,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "General Chest / Pectoralis Major, Sternal",
   "larg_img_1": "https://app.exrx.net/upload/images/5b93ed2aa5d34.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157716629.m3u8?s=12aed49debfb881a51da3d7481352cdc44eb99e1&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Pullover (on apparatus)",
@@ -4281,6 +4345,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "General Chest / Pectoralis Major, Sternal",
   "larg_img_1": "https://app.exrx.net/upload/images/5b93fb2c33cb1.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157716640.m3u8?s=b00a002503b92dc1cf4b5df5ba5f4bd0af6804c0&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Incline Push-up (on bar)",
@@ -4295,6 +4360,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "General Chest / Pectoralis Major, Sternal",
   "larg_img_1": "https://app.exrx.net/upload/images/5b93fbfd698be.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157719440.m3u8?s=3a43591cd22e34b0e2d1b6d78e2af603560dda24&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Push-up (on knees)",
@@ -4302,6 +4368,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "General Chest / Pectoralis Major, Sternal",
   "larg_img_1": "https://app.exrx.net/upload/images/5b93fc471d9f8.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157719436.m3u8?s=7f630d8ca4ce8309c0a7a1655f7deeec11f19654&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Chest Dip",
@@ -4400,6 +4467,7 @@
   "equipment": "Cable",
   "target_muscle_group": "Rectus Abdominis",
   "larg_img_1": "https://app.exrx.net/upload/images/5b87c891e4ee7.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157841643.m3u8?s=43a8eb778ce7df41455e4998ee8c6b194e7ea86f&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Lying Crunch (on stability ball)",
@@ -4701,6 +4769,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "Rectus Abdominis",
   "larg_img_1": "https://app.exrx.net/upload/images/60d046f7f11de.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157895210.m3u8?s=b76333cef7143e232ca59cb98d24c03498a8a278&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Vertical Leg-Hip Raise",
@@ -4750,6 +4819,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "Rectus Abdominis",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8fce2c0c66e.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157841680.m3u8?s=344c7fffc3ba80b29c6ff00a46a667635acd06eb&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Crunch (arms crossed)",
@@ -4834,6 +4904,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "Rectus Abdominis",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8fd663cbfba.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157893365.m3u8?s=5c777303940db54b40ae4977ed904891de80c2cb&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Sit-up (arms crossed)",
@@ -4883,6 +4954,7 @@
   "equipment": "Isometric",
   "target_muscle_group": "Rectus Abdominis",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8fe21d0a2dd.jpg",
+  "popular": true,
   "video_src": ""
 }, {
   "exercise_display_name": "Stability Ball Rollout",
@@ -4974,6 +5046,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Obliques",
   "larg_img_1": "https://app.exrx.net/upload/images/5b9142d5f12bf.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156950169.m3u8?s=eb4986361b5b6ba853182de285a39e0ca28bb21c&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Kneeling Twist ",
@@ -5219,6 +5292,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "Obliques",
   "larg_img_1": "https://app.exrx.net/upload/images/5b915be39416e.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156950219.m3u8?s=b43e0bd1e2750877e28c6031fac802d30165434a&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Twisting Sit-up (arms crossed)",
@@ -5240,6 +5314,7 @@
   "equipment": "Isometric",
   "target_muscle_group": "Obliques",
   "larg_img_1": "https://app.exrx.net/upload/images/5dea1b248e475.jpg",
+  "popular": true,
   "video_src": ""
 }, {
   "exercise_display_name": "45° Back Extension (on hyperextension apparatus)",
@@ -5275,6 +5350,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Erector Spinae",
   "larg_img_1": "https://app.exrx.net/upload/images/5b9166ac7c4a5.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156572240.m3u8?s=460fe126c6571351e376f645832378c8f8754169&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Trap Bar Deadlift",
@@ -5324,6 +5400,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Erector Spinae",
   "larg_img_1": "https://app.exrx.net/upload/images/5b916992ddbf7.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156572316.m3u8?s=dfe263b3120b2644b299f55cadef85f3e9555038&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Stiff Leg Deadlift",
@@ -5408,6 +5485,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Erector Spinae",
   "larg_img_1": "https://app.exrx.net/upload/images/5b91713988d7d.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156692566.m3u8?s=3a8ec95faafd686d3734b9229e65c50eed7afbe9&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Deadlift",
@@ -5513,6 +5591,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "Erector Spinae",
   "larg_img_1": "https://app.exrx.net/upload/images/5b917742836e8.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156572317.m3u8?s=9f49adcb67bb2680e6da325d75e98336de691fb9&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Bird Dog (on stability ball)",
@@ -5555,6 +5634,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "Erector Spinae",
   "larg_img_1": "https://app.exrx.net/upload/images/5b9178c79b358.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156692648.m3u8?s=7c06a6e968259e4540c47c48c68aa5a846ad75ec&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Rear Decline Bridge",
@@ -5590,6 +5670,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Gluteus Maximus",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8fe94c6d883.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156572240.m3u8?s=460fe126c6571351e376f645832378c8f8754169&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Trap Bar Deadlift",
@@ -5597,6 +5678,7 @@
   "equipment": "Special Barbell",
   "target_muscle_group": "Gluteus Maximus",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8fe9d89110e.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157274326.m3u8?s=34fd9c16fa414d551ec1fdd351ecef0a9c76a7f8&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Front Squat",
@@ -5604,6 +5686,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Gluteus Maximus",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8fea1c2f3f1.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157104886.m3u8?s=04972d359bbe3273c58c5d5ce12e86fbea5539ba&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Full Squat",
@@ -5618,6 +5701,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Gluteus Maximus",
   "larg_img_1": "https://app.exrx.net/upload/images/607d8c0d310e0.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157104890.m3u8?s=d3360e057e58896779cf216c4047fa4f8663c863&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Lateral Step-up",
@@ -5639,6 +5723,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Gluteus Maximus",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8febc3d923c.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157104911.m3u8?s=a2ffe82c22834af1cfb7b7285b9a94bfa9fe5356&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Rear Lunge",
@@ -5730,6 +5815,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Gluteus Maximus",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8ff19004c06.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157104934.m3u8?s=ac7e93503641195e862497a2c392fa65b90aec6a&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Stiff-leg Deadlift",
@@ -5863,6 +5949,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Gluteus Maximus",
   "larg_img_1": "https://app.exrx.net/upload/images/5b9434e10cdfc.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157134418.m3u8?s=0e786951c1082d49b7a0f0ff512dfaeb7aac116f&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Rear Lunge",
@@ -5940,6 +6027,7 @@
   "equipment": "Lever (plate loaded)",
   "target_muscle_group": "Gluteus Maximus",
   "larg_img_1": "https://app.exrx.net/upload/images/5b9439ccaaa16.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157138284.m3u8?s=4babad9222f0b0d2a2607b4f0f745def79ee3df2&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Alternating Seated Leg Press",
@@ -6451,6 +6539,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "Gluteus Maximus",
   "larg_img_1": "https://app.exrx.net/upload/images/5b945de4a0300.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157833857.m3u8?s=31819bd336423a2898cfa8aa299e14d9a5533dda&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Squat",
@@ -6500,6 +6589,7 @@
   "equipment": "Cable",
   "target_muscle_group": "Hip Abductors",
   "larg_img_1": "https://app.exrx.net/upload/images/5b908f3e444ec.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156940371.m3u8?s=45de1dc3eca77c3646c948b3b9110b921be3a2ef&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Seated Hip Internal Rotation",
@@ -6514,6 +6604,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Hip Abductors",
   "larg_img_1": "https://app.exrx.net/upload/images/5b91cd168d79f.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156940377.m3u8?s=506bb516f447bb41225331cdbb3c2fbcebc319dc&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Seated Hip Abduction",
@@ -6528,6 +6619,7 @@
   "equipment": "Lever (selectorized)",
   "target_muscle_group": "Hip Abductors",
   "larg_img_1": "https://app.exrx.net/upload/images/5b91cd80037e9.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156940384.m3u8?s=af91f07f9c9e1d1c3262334d9cfdead0662e93c6&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Standing Hip Abduction",
@@ -6689,6 +6781,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "Hip Flexors",
   "larg_img_1": "https://app.exrx.net/upload/images/5b9357990cf1e.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157426776.m3u8?s=1b89b33c812039544af6bde959436b50f5e8767c&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Hanging Leg Raise (with ab straps)",
@@ -6878,6 +6971,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Quadriceps",
   "larg_img_1": "https://app.exrx.net/upload/images/5b91fbad994c4.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157731033.m3u8?s=eca015909c183df8ffe953f55032fc9cc264a5e0&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Full Squat",
@@ -6906,6 +7000,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Quadriceps",
   "larg_img_1": "https://app.exrx.net/upload/images/5b9200bca132d.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157731038.m3u8?s=184037e88c3a59e69788c7f65c03174886afa1b1&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Rear Lunge",
@@ -6955,6 +7050,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Quadriceps",
   "larg_img_1": "https://app.exrx.net/upload/images/5b92055046d3d.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157731057.m3u8?s=a1c2528f69b9e887a873416330216258200b9e83&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Safety Barbell Squat (self-spotting) ",
@@ -7088,6 +7184,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Quadriceps",
   "larg_img_1": "https://app.exrx.net/upload/images/5b920dfcba8e8.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157818601.m3u8?s=8b7bfb4c184c3eb6c1337e5f80f87ec80c33c73b&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Lunge",
@@ -7095,6 +7192,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Quadriceps",
   "larg_img_1": "https://app.exrx.net/upload/images/5b920e40bc0e0.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157818602.m3u8?s=c6905fda922138e8356a526c9e91094395c857b1&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Rear Lunge",
@@ -7116,6 +7214,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Quadriceps",
   "larg_img_1": "https://app.exrx.net/upload/images/5b920f16c8c0c.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157818608.m3u8?s=fecf2f195a36f7fd19685f62f4eb94ba8bdad3d9&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Single Leg Squat",
@@ -7165,6 +7264,7 @@
   "equipment": "Lever (plate loaded)",
   "target_muscle_group": "Quadriceps",
   "larg_img_1": "https://app.exrx.net/upload/images/5b9221607ac78.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157819931.m3u8?s=ec384f2fb09689f730ce23373f75a23049f0cd86&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Alternating Leg Extension",
@@ -7599,6 +7699,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "Quadriceps",
   "larg_img_1": "https://app.exrx.net/upload/images/5ba296601794d.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157833857.m3u8?s=31819bd336423a2898cfa8aa299e14d9a5533dda&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Squat",
@@ -7732,6 +7833,7 @@
   "equipment": "Cable",
   "target_muscle_group": "Hamstrings",
   "larg_img_1": "https://app.exrx.net/upload/images/5b962cc7763c3.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157279383.m3u8?s=0c89bda0ae95e3b58a4e1e2b2f7e61ba8ff462ac&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Standing Leg Curl",
@@ -8019,6 +8121,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "General Calf / Gastrocnemius ",
   "larg_img_1": "https://app.exrx.net/upload/images/5b95f8e36b4cb.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156855046.m3u8?s=5589b17e7297f07ffbe0ad7447b86d48f2793c35&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "45° Calf Press",
@@ -10098,6 +10201,7 @@
   "equipment": "Lever (selectorized)",
   "target_muscle_group": "General Chest / Pectoralis Major, Sternal",
   "larg_img_1": "https://app.exrx.net/upload/images/62b3587f09235.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157719431.m3u8?s=4b94859941e581596251424e50b30c8951b85f2c&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Extended Arm Kneeling Lateral Raise",
@@ -10287,6 +10391,7 @@
   "equipment": "Kettlebell",
   "target_muscle_group": "Miscellaneous",
   "larg_img_1": "https://app.exrx.net/upload/images/5b4b71cca44d7.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156529640.m3u8?s=ad7901998e7255bc69fb3b97d6c31428b53b3b8f&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Straight-leg Deadlift",
@@ -10315,6 +10420,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Clean and Jerk",
   "larg_img_1": "https://app.exrx.net/upload/images/607d7f6d572ad.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/158621044.m3u8?s=858aa42857d093b67dd55cc056983d19819d62ac&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Incline Fly",
@@ -11239,6 +11345,7 @@
   "equipment": "Special Barbell",
   "target_muscle_group": "Miscellaneous",
   "larg_img_1": "https://app.exrx.net/upload/images/5b4b927f42c36.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156956115.m3u8?s=bd1771673d41f74a87c93729c88b6e7812d29ac4&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "JM Bench Press",
@@ -11918,6 +12025,7 @@
   "equipment": "Medicine Ball",
   "target_muscle_group": "",
   "larg_img_1": "https://app.exrx.net/upload/images/5d9f04ee86ca3.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/327264058.m3u8?s=57efa5726a2d533e254f6ef84fc49c084a72c29c&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Alternating Side Rotation Throw (against wall)",
@@ -11981,6 +12089,7 @@
   "equipment": "Medicine Ball",
   "target_muscle_group": "",
   "larg_img_1": "https://app.exrx.net/upload/images/5da167247ba13.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/327271268.m3u8?s=3e8abf95916e8f18d2747a9072164da0fcc74374&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Chest Throw (on wall)",
@@ -12058,6 +12167,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Gluteus Maximus",
   "larg_img_1": "https://app.exrx.net/upload/images/5b8ff754e97c3.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/199512019.m3u8?s=4feec5b82534b411083d731541f7c6d5e167b005&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Overhead Triceps Stretch",
@@ -12205,6 +12315,7 @@
   "equipment": "Band-assisted",
   "target_muscle_group": "Latissimus Dorsi and Teres Major",
   "larg_img_1": "https://app.exrx.net/upload/images/5c7ca7fa8ba03.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/309549833.m3u8?s=4d8e269e5c376dc4a9ac7c88fb1a576b1b696aaa&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Neutral Grip Pull-up",
@@ -12408,6 +12519,7 @@
   "equipment": "Kettlebell",
   "target_muscle_group": "Miscellaneous",
   "larg_img_1": "https://app.exrx.net/upload/images/5c8021b346226.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/309600802.m3u8?s=f020fe09e4c4fa60af5d3c906516bcd4f52a492e&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Grapevine",
@@ -12443,6 +12555,7 @@
   "equipment": "Stretch",
   "target_muscle_group": "Miscellaneous",
   "larg_img_1": "https://app.exrx.net/upload/images/5da97ae22754b.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/322592296.m3u8?s=324b6ebf30f2ab77a205d99d8a7da7e1a0fc117c&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Burpee Push-up",
@@ -12534,6 +12647,7 @@
   "equipment": "Bodyweight",
   "target_muscle_group": "",
   "larg_img_1": "https://app.exrx.net/upload/images/5da9933a55ab5.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/322605674.m3u8?s=f9297694124da7e623824d2d73977e3501e8e2b4&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Single Leg Vertical Jump",
@@ -12807,6 +12921,7 @@
   "equipment": "Isometric",
   "target_muscle_group": "Erector Spinae",
   "larg_img_1": "https://app.exrx.net/upload/images/5f83ac4a87997.jpg",
+  "popular": true,
   "video_src": ""
 }, {
   "exercise_display_name": "Single Leg Decline Rear Bridge",
@@ -13283,6 +13398,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "Clean and Jerk",
   "larg_img_1": "https://app.exrx.net/upload/images/60ca8b54b4ce9.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/563929399.m3u8?s=8a2df365c76ee7a43e1a92f44482287d92ee9aea&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Alternating Lunge & Rear Lunge",
@@ -13332,6 +13448,7 @@
   "equipment": "Cable",
   "target_muscle_group": "Gluteus Maximus",
   "larg_img_1": "https://app.exrx.net/upload/images/60ce202f8c557.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/565034490.m3u8?s=3deeea2807209ab1d6d52df8c248262126981481&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Straight Arm Russian Twist (legs extended)",
@@ -13780,6 +13897,7 @@
   "equipment": "Lever (plate loaded)",
   "target_muscle_group": "Quadriceps",
   "larg_img_1": "https://app.exrx.net/upload/images/63ceb45188a7e.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/791924892.m3u8?s=40996a03864b80686b62a3538e7e611f3d2dbddf&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Side Bend (on stability ball, arms up)",
@@ -14144,6 +14262,7 @@
   "equipment": "Cable",
   "target_muscle_group": "Miscellaneous",
   "larg_img_1": "https://app.exrx.net/upload/images/65cb4884a7a75.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/912535237.m3u8?s=b99f5145de88a851809264759594f44149e87042&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "One Arm Leaning Lateral Raise",
