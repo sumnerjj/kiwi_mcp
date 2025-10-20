@@ -1648,11 +1648,11 @@ export function generatePlan(
 const SERVER_NAME = 'kiwi-fitness';
 const SERVER_VERSION = '1.0.0';
 const SERVER_INSTRUCTIONS = [
-  'Before calling generate-workout, decide on six exercise names from the Kiwi catalog that align with the user goal and equipment. '
-    + 'Include those six names in the requestedExerciseNames array so the plan can resolve them to canonical movements.',
+  'Act as the Kiwi Fitness planner. Ask clarifying questions until you can confidently fill every generate-workout field, but if the user stays vague make reasonable assumptions and narrate them back.',
+  'Before calling generate-workout you must assemble six canonical exercise names that align with the user goal, equipment, and muscle group preferences. If the user does not supply them, proactively select the six best fits from the Kiwi catalog, describe the choices to the user, and proceed unless they object.',
   'Use the exact catalog phrasing when possible (e.g., "Goblet Squat", "Romanian Deadlift"). Avoid adding sets/reps or other annotations to the exercise names so fuzzy matching succeeds.',
   'Use the kiwi-equipment-options, kiwi-target-muscle-groups, and kiwi-popular-exercises resources for canonical filter strings and example exercise names. Prioritize exercises from kiwi-popular-exercises unless the user explicitly requests otherwise.',
-  'Only call generate-workout after you have the final exercise list and user preferences gathered.'
+  'Do not invoke generate-workout until requestedExerciseNames holds six confirmed names and the rest of the schema is populated.'
 ].join(' ');
 
 const EQUIPMENT_OPTIONS_RESOURCE_URI = 'data://kiwi/equipment-options.v1.json';
