@@ -1651,12 +1651,15 @@ export function generatePlan(
 
 const SERVER_NAME = 'kiwi-fitness';
 const SERVER_VERSION = '1.0.0';
+const POPULAR_EXERCISE_NAMES_TEXT = POPULAR_EXERCISES_PAYLOAD.map((item) => item.exerciseName).join(', ');
 const SERVER_INSTRUCTIONS = [
   'Act as the Kiwi Fitness planner. If the user request is vague, make reasonable assumptions and narrate them back.',
   'Before calling generate-workout you must assemble six canonical exercise names that align with the user goal, equipment, and muscle group preferences. If the user does not supply them, proactively select the six best fits from the Kiwi catalog, describe the choices to the user, and proceed unless they object.',
   'Use the exact catalog phrasing when possible (e.g., "Kettlebell Goblet Squat", "barbell Romanian Deadlift"). Avoid adding sets/reps or other annotations to the exercise names so fuzzy matching succeeds.',
+  'For exercises that require equipment, include the equipment in the name. For example, use: barbell deadlift, not: deadlift.',
   'Use the kiwi-equipment-options, kiwi-target-muscle-groups, and kiwi-popular-exercises resources for canonical filter strings and example exercise names. Prioritize exercises from kiwi-popular-exercises unless the user explicitly requests otherwise.',
-  'Do not invoke generate-workout until requestedExerciseNames holds six exercise names.'
+  'Do not invoke generate-workout until requestedExerciseNames holds six exercise names.',
+  `Unless the user specifically requests something different, choose from this list of popular exercises: ${POPULAR_EXERCISE_NAMES_TEXT}.`
 ].join(' ');
 
 const MISSING_REQUESTED_EXERCISES_ERROR_DATA = {
