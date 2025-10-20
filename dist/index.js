@@ -559,11 +559,9 @@ const EXERCISES_BY_ID = new Map(exerciseLibrary.map((exercise) => [exercise.id, 
 const POPULAR_EXERCISES_PAYLOAD = exerciseLibrary
     .filter((exercise) => POPULAR_EXERCISE_IDS.has(exercise.id))
     .map((exercise) => ({
-    id: exercise.id,
-    displayName: exercise.name,
-    searchName: exercise.searchName
+    exerciseName: exercise.name,
 }))
-    .sort((a, b) => a.displayName.localeCompare(b.displayName));
+    .sort((a, b) => a.exerciseName.localeCompare(b.exerciseName));
 export function normalizeEquipment(input) {
     const normalized = new Set();
     const combinedEquipmentInputs = [...input.availableEquipment, ...(input.preferredEquipmentOptions ?? [])];
@@ -1250,11 +1248,11 @@ export function generatePlan(request, preferredExercises, meta) {
 const SERVER_NAME = 'kiwi-fitness';
 const SERVER_VERSION = '1.0.0';
 const SERVER_INSTRUCTIONS = [
-    'Act as the Kiwi Fitness planner. Ask clarifying questions until you can confidently fill every generate-workout field, but if the user stays vague make reasonable assumptions and narrate them back.',
+    'Act as the Kiwi Fitness planner. If the user request is vague, make reasonable assumptions and narrate them back.',
     'Before calling generate-workout you must assemble six canonical exercise names that align with the user goal, equipment, and muscle group preferences. If the user does not supply them, proactively select the six best fits from the Kiwi catalog, describe the choices to the user, and proceed unless they object.',
-    'Use the exact catalog phrasing when possible (e.g., "Goblet Squat", "Romanian Deadlift"). Avoid adding sets/reps or other annotations to the exercise names so fuzzy matching succeeds.',
+    'Use the exact catalog phrasing when possible (e.g., "Kettlebell Goblet Squat", "barbell Romanian Deadlift"). Avoid adding sets/reps or other annotations to the exercise names so fuzzy matching succeeds.',
     'Use the kiwi-equipment-options, kiwi-target-muscle-groups, and kiwi-popular-exercises resources for canonical filter strings and example exercise names. Prioritize exercises from kiwi-popular-exercises unless the user explicitly requests otherwise.',
-    'Do not invoke generate-workout until requestedExerciseNames holds six confirmed names and the rest of the schema is populated.'
+    'Do not invoke generate-workout until requestedExerciseNames holds six exercise names.'
 ].join(' ');
 const MISSING_REQUESTED_EXERCISES_ERROR_DATA = {
     error: {
@@ -1312,6 +1310,7 @@ const server = new McpServer({
     instructions: SERVER_INSTRUCTIONS
 });
 console.log('[kiwi-fitness] server instructions:', SERVER_INSTRUCTIONS);
+console.log('[kiwi-fitness] POPULAR_EXERCISES_PAYLOAD:', POPULAR_EXERCISES_PAYLOAD);
 server.registerResource('kiwi-workout-widget', WORKOUT_WIDGET_URI, {
     title: 'Kiwi Fitness workout planner widget',
     description: 'HTML template that renders structured Kiwi workout plans inside ChatGPT.'
