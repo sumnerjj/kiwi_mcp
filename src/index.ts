@@ -711,7 +711,7 @@ const EXERCISES_BY_ID = new Map<string, ExerciseOption>(
 const POPULAR_EXERCISES_PAYLOAD = exerciseLibrary
   .filter((exercise) => POPULAR_EXERCISE_IDS.has(exercise.id))
   .map((exercise) => ({
-    exerciseName: exercise.name,
+    exerciseName: exercise.searchName,
   }))
   .sort((a, b) => a.exerciseName.localeCompare(b.exerciseName));
 
