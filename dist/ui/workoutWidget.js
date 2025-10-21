@@ -238,6 +238,7 @@ export const WORKOUT_WIDGET_HTML = `
   }
 
 </style>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js"></script>
 <script type="module">
   const root = document.getElementById('kiwi-workout-root');
 
@@ -247,7 +248,20 @@ export const WORKOUT_WIDGET_HTML = `
 
   const state = {
     plan: null,
-    selected: null
+    selected: null,
+    hlsInstance: null
+  };
+
+  const teardownHls = () => {
+    const instance = state.hlsInstance;
+    if (instance && typeof instance.destroy === 'function') {
+      try {
+        instance.destroy();
+      } catch (error) {
+        console.warn('Failed to destroy HLS instance', error);
+      }
+    }
+    state.hlsInstance = null;
   };
 
   const clearRoot = () => {
@@ -279,6 +293,7 @@ export const WORKOUT_WIDGET_HTML = `
     if (!root) {
       return;
     }
+    teardownHls();
     clearRoot();
     const empty = create('div', 'empty-state', message);
     root.appendChild(empty);
@@ -286,6 +301,7 @@ export const WORKOUT_WIDGET_HTML = `
 
   const selectExercise = (selection) => {
     state.selected = selection;
+    teardownHls();
     render();
   };
 
@@ -387,6 +403,7 @@ export const WORKOUT_WIDGET_HTML = `
       return;
     }
 
+    teardownHls();
     clearRoot();
 
     const summaryText = plan.summary || 'Kiwi Fitness workout plan';
@@ -484,6 +501,7 @@ export const WORKOUT_WIDGET_HTML = `
       return;
     }
 
+    teardownHls();
     clearRoot();
 
     const detail = create('div', 'exercise-detail');
@@ -493,13 +511,13 @@ export const WORKOUT_WIDGET_HTML = `
     if (exercise.videoUrl) {
       const video = document.createElement('video');
       video.className = 'detail-video';
-      video.src = exercise.videoUrl;
       video.controls = true;
       video.autoplay = true;
       video.muted = true;
       video.loop = true;
       video.playsInline = true;
       mediaWrapper.appendChild(video);
+      setupVideoPlayback(video, exercise.videoUrl);
     } else if (exercise.imageUrl) {
       const img = document.createElement('img');
       img.className = 'detail-video';
@@ -534,6 +552,7 @@ export const WORKOUT_WIDGET_HTML = `
     const backButton = createButton('Back to plan', 'secondary');
     backButton.addEventListener('click', () => {
       state.selected = null;
+      teardownHls();
       render();
     });
     controls.appendChild(backButton);
@@ -543,11 +562,13 @@ export const WORKOUT_WIDGET_HTML = `
     if (nextSelection) {
       nextButton.addEventListener('click', () => {
         state.selected = nextSelection;
+        teardownHls();
         render();
       });
     } else {
       nextButton.addEventListener('click', () => {
         state.selected = null;
+        teardownHls();
         render();
       });
     }
@@ -575,6 +596,38 @@ export const WORKOUT_WIDGET_HTML = `
     }
   };
 
+  const setupVideoPlayback = (video, source) => {
+    if (!source) {
+      return;
+    }
+
+    const mime = 'application/vnd.apple.mpegurl';
+    if (video.canPlayType && video.canPlayType(mime)) {
+      video.src = source;
+      requestAnimationFrame(() => {
+        video.play?.().catch(() => {});
+      });
+      return;
+    }
+
+    const HlsCtor = window['Hls'];
+    if (HlsCtor && typeof HlsCtor.isSupported === 'function' && HlsCtor.isSupported()) {
+      const instance = new HlsCtor({ autoStartLoad: true });
+      instance.loadSource(source);
+      instance.attachMedia(video);
+      state.hlsInstance = instance;
+      requestAnimationFrame(() => {
+        video.play?.().catch(() => {});
+      });
+      return;
+    }
+
+    video.src = source;
+    requestAnimationFrame(() => {
+      video.play?.().catch(() => {});
+    });
+  };
+
   const setPlan = (plan) => {
     state.plan = plan;
 
@@ -591,6 +644,7 @@ export const WORKOUT_WIDGET_HTML = `
       const exercise = block && Array.isArray(block.exercises) ? block.exercises[exerciseIndex] : undefined;
       if (!exercise) {
         state.selected = null;
+        teardownHls();
       }
     }
 
