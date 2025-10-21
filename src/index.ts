@@ -593,78 +593,6 @@ const EQUIPMENT_MODIFIER_TOKENS = new Set([
   'assisted'
 ]);
 
-const POPULAR_EXERCISE_IDS = new Set<string>([
-  'barbell-back-squat',
-  'front-squat',
-  'zercher-squat',
-  'goblet-squat',
-  'split-squat',
-  'bulgarian-split-squat',
-  'reverse-lunge',
-  'walking-lunge',
-  'romanian-deadlift',
-  'deadlift',
-  'sumo-deadlift',
-  'hip-thrust',
-  'barbell-hip-thrust',
-  'glute-bridge',
-  'trap-bar-deadlift',
-  'kettlebell-swing',
-  'leg-press',
-  'step-up',
-  'calf-raise',
-  'bench-press',
-  'barbell-bench-press',
-  'incline-bench-press',
-  'decline-bench-press',
-  'dumbbell-bench-press',
-  'push-up',
-  'chest-fly',
-  'dumbbell-fly',
-  'cable-crossover',
-  'overhead-press',
-  'military-press',
-  'shoulder-press',
-  'arnold-press',
-  'lateral-raise',
-  'reverse-fly',
-  'face-pull',
-  'upright-row',
-  'pull-up',
-  'chin-up',
-  'lat-pulldown',
-  'bent-over-row',
-  'single-arm-row',
-  'seated-cable-row',
-  't-bar-row',
-  'landmine-row',
-  'hammer-curl',
-  'barbell-curl',
-  'dumbbell-curl',
-  'triceps-pushdown',
-  'skullcrusher',
-  'dip',
-  'bench-dip',
-  'plank-hold',
-  'side-plank',
-  'hollow-body-hold',
-  'russian-twist',
-  'hanging-leg-raise',
-  'bicycle-crunch',
-  'mountain-climber',
-  'burpee',
-  'battle-rope',
-  'sled-push',
-  'farmer-carry',
-  'kettlebell-clean',
-  'kettlebell-press',
-  'kettlebell-snatch',
-  'medicine-ball-slam',
-  'box-jump',
-  'jump-squat',
-  'broad-jump'
-]);
-
 function buildPrescription(focus: FocusArea, targetGroup?: string): ExercisePrescription {
   const base = { ...DEFAULT_PRESCRIPTIONS[focus] };
 
@@ -1436,7 +1364,8 @@ function createSessionBlock(
     name: exercise.name,
     ...exercise.prescription,
     notes: combineNotes(exercise.prescription.notes, request.injuriesOrLimitations),
-    imageUrl: exercise.media?.imageUrl
+    imageUrl: exercise.media?.imageUrl,
+    videoUrl: exercise.media?.videoUrl
   }));
 
   return {

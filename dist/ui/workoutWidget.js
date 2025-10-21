@@ -85,6 +85,17 @@ export const WORKOUT_WIDGET_HTML = `
     gap: 0.75rem;
     align-items: start;
     padding: 0.75rem 0;
+    cursor: pointer;
+  }
+
+  .exercise-item:hover {
+    background: rgba(0, 0, 0, 0.03);
+  }
+
+  .exercise-item:focus-visible {
+    outline: 2px solid rgba(17, 126, 255, 0.7);
+    outline-offset: 4px;
+    border-radius: 10px;
   }
 
   .exercise-name {
@@ -108,6 +119,78 @@ export const WORKOUT_WIDGET_HTML = `
     object-fit: cover;
     aspect-ratio: 1 / 1;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .exercise-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+    text-align: center;
+  }
+
+  .detail-title {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .detail-media {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .detail-video {
+    width: 100%;
+    max-width: 520px;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    background: #000;
+  }
+
+  .detail-fallback {
+    font-size: 0.9rem;
+    opacity: 0.8;
+  }
+
+  .detail-controls {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .detail-button {
+    border: none;
+    background: #0b5eff;
+    color: #fff;
+    font-weight: 600;
+    padding: 0.65rem 1.4rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .detail-button.secondary {
+    background: rgba(0, 0, 0, 0.08);
+    color: inherit;
+  }
+
+  .detail-button:disabled {
+    background: rgba(0, 0, 0, 0.15);
+    color: rgba(0, 0, 0, 0.45);
+    cursor: not-allowed;
+  }
+
+  .detail-button:not(:disabled):hover {
+    background: #004be1;
+  }
+
+  .detail-meta {
+    font-size: 0.95rem;
+    opacity: 0.85;
   }
 
   .exercise-content {
@@ -134,9 +217,23 @@ export const WORKOUT_WIDGET_HTML = `
       border-top-color: rgba(255, 255, 255, 0.12);
     }
 
+    .exercise-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
     .empty-state {
       border-color: rgba(255, 255, 255, 0.2);
       background: rgba(25, 25, 25, 0.6);
+    }
+
+    .detail-button.secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: inherit;
+    }
+
+    .detail-button:disabled {
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.4);
     }
   }
 
@@ -148,8 +245,13 @@ export const WORKOUT_WIDGET_HTML = `
     console.warn('Kiwi workout widget failed to initialize: root element missing');
   }
 
+  const state = {
+    plan: null,
+    selected: null
+  };
+
   const clearRoot = () => {
-    while (root.firstChild) {
+    while (root && root.firstChild) {
       root.removeChild(root.firstChild);
     }
   };
@@ -165,21 +267,38 @@ export const WORKOUT_WIDGET_HTML = `
     return element;
   };
 
+  const createButton = (label, className) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'detail-button' + (className ? ' ' + className : '');
+    button.textContent = label;
+    return button;
+  };
+
   const renderEmpty = (message) => {
+    if (!root) {
+      return;
+    }
     clearRoot();
     const empty = create('div', 'empty-state', message);
     root.appendChild(empty);
   };
 
-  const appendExercises = (container, exercises) => {
+  const selectExercise = (selection) => {
+    state.selected = selection;
+    render();
+  };
+
+  const appendExercises = (container, exercises, sessionIndex, blockIndex) => {
     if (!exercises.length) {
       return;
     }
 
     const list = create('ul', 'exercise-list');
 
-    exercises.forEach((exercise) => {
+    exercises.forEach((exercise, exerciseIndex) => {
       const item = create('li', 'exercise-item');
+      item.tabIndex = 0;
       if (exercise.imageUrl) {
         const media = create('div', 'exercise-media');
         const img = document.createElement('img');
@@ -210,13 +329,31 @@ export const WORKOUT_WIDGET_HTML = `
 
       item.appendChild(content);
 
+      const selection = {
+        sessionIndex,
+        blockIndex,
+        exerciseIndex
+      };
+
+      const handleSelect = (event) => {
+        event.preventDefault();
+        selectExercise(selection);
+      };
+
+      item.addEventListener('click', handleSelect);
+      item.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          handleSelect(event);
+        }
+      });
+
       list.appendChild(item);
     });
 
     container.appendChild(list);
   };
 
-  const renderSession = (session) => {
+  const renderSession = (session, sessionIndex) => {
     const card = create('article', 'session-card');
 
     const blocks = Array.isArray(session.blocks) ? session.blocks : [];
@@ -228,17 +365,23 @@ export const WORKOUT_WIDGET_HTML = `
         card.appendChild(create('h4', 'section-title', blockTitle));
       }
 
-      appendExercises(card, (block && Array.isArray(block.exercises)) ? block.exercises : []);
+      appendExercises(
+        card,
+        block && Array.isArray(block.exercises) ? block.exercises : [],
+        sessionIndex,
+        blockIndex
+      );
     });
 
     return card;
   };
 
-  const renderPlan = (plan) => {
+  const renderPlanList = () => {
     if (!root) {
       return;
     }
 
+    const plan = state.plan;
     if (!plan) {
       renderEmpty('Loading workout plan...');
       return;
@@ -246,17 +389,212 @@ export const WORKOUT_WIDGET_HTML = `
 
     clearRoot();
 
-    const summaryText = (plan.summary || 'Kiwi Fitness workout plan');
+    const summaryText = plan.summary || 'Kiwi Fitness workout plan';
     if (summaryText.length) {
       root.appendChild(create('p', 'plan-tagline', summaryText));
     }
 
     const sessionsContainer = create('section', 'sessions-grid');
-    (plan.schedule || []).forEach((session) => {
-      sessionsContainer.appendChild(renderSession(session));
+    (plan.schedule || []).forEach((session, sessionIndex) => {
+      sessionsContainer.appendChild(renderSession(session, sessionIndex));
     });
     root.appendChild(sessionsContainer);
+  };
 
+  const findNextSelection = (selection) => {
+    const plan = state.plan;
+    if (!plan) {
+      return null;
+    }
+
+    const schedule = Array.isArray(plan.schedule) ? plan.schedule : [];
+    const { sessionIndex, blockIndex, exerciseIndex } = selection;
+    const session = schedule[sessionIndex];
+    if (!session) {
+      return null;
+    }
+
+    const blocks = Array.isArray(session.blocks) ? session.blocks : [];
+    const block = blocks[blockIndex];
+    const exercises = block && Array.isArray(block.exercises) ? block.exercises : [];
+
+    if (exerciseIndex + 1 < exercises.length) {
+      return {
+        sessionIndex,
+        blockIndex,
+        exerciseIndex: exerciseIndex + 1
+      };
+    }
+
+    for (let nextBlock = blockIndex + 1; nextBlock < blocks.length; nextBlock += 1) {
+      const candidate = blocks[nextBlock];
+      const candidateExercises = candidate && Array.isArray(candidate.exercises) ? candidate.exercises : [];
+      if (candidateExercises.length) {
+        return {
+          sessionIndex,
+          blockIndex: nextBlock,
+          exerciseIndex: 0
+        };
+      }
+    }
+
+    for (let nextSession = sessionIndex + 1; nextSession < schedule.length; nextSession += 1) {
+      const candidateSession = schedule[nextSession];
+      if (!candidateSession) {
+        continue;
+      }
+      const candidateBlocks = Array.isArray(candidateSession.blocks) ? candidateSession.blocks : [];
+      for (let candidateBlockIndex = 0; candidateBlockIndex < candidateBlocks.length; candidateBlockIndex += 1) {
+        const candidateBlock = candidateBlocks[candidateBlockIndex];
+        const candidateExercises =
+          candidateBlock && Array.isArray(candidateBlock.exercises) ? candidateBlock.exercises : [];
+        if (candidateExercises.length) {
+          return {
+            sessionIndex: nextSession,
+            blockIndex: candidateBlockIndex,
+            exerciseIndex: 0
+          };
+        }
+      }
+    }
+
+    return null;
+  };
+
+  const renderExerciseDetail = (selection) => {
+    if (!root) {
+      return;
+    }
+
+    const plan = state.plan;
+    if (!plan) {
+      renderEmpty('Loading workout plan...');
+      return;
+    }
+
+    const schedule = Array.isArray(plan.schedule) ? plan.schedule : [];
+    const { sessionIndex, blockIndex, exerciseIndex } = selection;
+    const session = schedule[sessionIndex];
+    const block = session && Array.isArray(session.blocks) ? session.blocks[blockIndex] : undefined;
+    const exercise = block && Array.isArray(block.exercises) ? block.exercises[exerciseIndex] : undefined;
+
+    if (!exercise) {
+      state.selected = null;
+      renderPlanList();
+      return;
+    }
+
+    clearRoot();
+
+    const detail = create('div', 'exercise-detail');
+    detail.appendChild(create('h2', 'detail-title', exercise.name || 'Exercise'));
+
+    const mediaWrapper = create('div', 'detail-media');
+    if (exercise.videoUrl) {
+      const video = document.createElement('video');
+      video.className = 'detail-video';
+      video.src = exercise.videoUrl;
+      video.controls = true;
+      video.autoplay = true;
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      mediaWrapper.appendChild(video);
+    } else if (exercise.imageUrl) {
+      const img = document.createElement('img');
+      img.className = 'detail-video';
+      img.src = exercise.imageUrl;
+      img.alt = exercise.name ? exercise.name + ' demonstration' : 'Exercise demo';
+      img.loading = 'lazy';
+      mediaWrapper.appendChild(img);
+    } else {
+      mediaWrapper.appendChild(create('p', 'detail-fallback', 'No media available for this exercise.'));
+    }
+
+    detail.appendChild(mediaWrapper);
+
+    const metaParts = [];
+    if (exercise.sets) metaParts.push(exercise.sets + ' sets');
+    if (exercise.reps) metaParts.push(exercise.reps + ' reps');
+    if (exercise.duration) metaParts.push(exercise.duration);
+    if (exercise.tempo) metaParts.push('tempo ' + exercise.tempo);
+    if (exercise.rest) metaParts.push('rest ' + exercise.rest);
+
+    if (metaParts.length || exercise.notes) {
+      const meta = create('div', 'detail-meta', metaParts.join(' · '));
+      if (exercise.notes) {
+        meta.appendChild(document.createElement('br'));
+        meta.appendChild(document.createTextNode(exercise.notes));
+      }
+      detail.appendChild(meta);
+    }
+
+    const controls = create('div', 'detail-controls');
+
+    const backButton = createButton('Back to plan', 'secondary');
+    backButton.addEventListener('click', () => {
+      state.selected = null;
+      render();
+    });
+    controls.appendChild(backButton);
+
+    const nextSelection = findNextSelection(selection);
+    const nextButton = createButton(nextSelection ? 'Next exercise' : 'Back to summary', '');
+    if (nextSelection) {
+      nextButton.addEventListener('click', () => {
+        state.selected = nextSelection;
+        render();
+      });
+    } else {
+      nextButton.addEventListener('click', () => {
+        state.selected = null;
+        render();
+      });
+    }
+    controls.appendChild(nextButton);
+
+    detail.appendChild(controls);
+
+    root.appendChild(detail);
+  };
+
+  const render = () => {
+    if (!root) {
+      return;
+    }
+
+    if (!state.plan) {
+      renderEmpty('Loading workout plan...');
+      return;
+    }
+
+    if (state.selected) {
+      renderExerciseDetail(state.selected);
+    } else {
+      renderPlanList();
+    }
+  };
+
+  const setPlan = (plan) => {
+    state.plan = plan;
+
+    if (!plan) {
+      renderEmpty('Loading workout plan...');
+      return;
+    }
+
+    if (state.selected) {
+      const { sessionIndex, blockIndex, exerciseIndex } = state.selected;
+      const schedule = Array.isArray(plan.schedule) ? plan.schedule : [];
+      const session = schedule[sessionIndex];
+      const block = session && Array.isArray(session.blocks) ? session.blocks[blockIndex] : undefined;
+      const exercise = block && Array.isArray(block.exercises) ? block.exercises[exerciseIndex] : undefined;
+      if (!exercise) {
+        state.selected = null;
+      }
+    }
+
+    render();
   };
 
   const extractPlan = (globals) => {
@@ -266,14 +604,14 @@ export const WORKOUT_WIDGET_HTML = `
     return window.openai && window.openai.toolOutput ? window.openai.toolOutput : null;
   };
 
-  renderPlan(extractPlan(window.openai));
+  setPlan(extractPlan(window.openai));
 
   window.addEventListener('openai:set_globals', (event) => {
     const globals = event && event.detail ? event.detail.globals : undefined;
     if (typeof globals === 'undefined') {
       return;
     }
-    renderPlan(extractPlan(globals));
+    setPlan(extractPlan(globals));
   });
 </script>
 `;
