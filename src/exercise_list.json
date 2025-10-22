@@ -4005,6 +4005,7 @@
   "equipment": "Barbell",
   "target_muscle_group": "General Chest / Pectoralis Major, Sternal",
   "larg_img_1": "https://app.exrx.net/upload/images/5b93e52df2a6a.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157708909.m3u8?s=1f423a8c0ad89a144828ba14debd3e1acbb9486f&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Guillotine Bench Press",
@@ -5985,6 +5986,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Gluteus Maximus",
   "larg_img_1": "https://app.exrx.net/upload/images/5b9436b3bc7af.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/157134445.m3u8?s=7139c26fcf654be6fb791ad6a67ba12a2482869d&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Split Squat",
@@ -11605,6 +11607,7 @@
   "equipment": "Dumbbell",
   "target_muscle_group": "Miscellaneous",
   "larg_img_1": "https://app.exrx.net/upload/images/5b50b9309cba2.jpg",
+  "popular": true,
   "video_src": "https://player.vimeo.com/external/156998377.m3u8?s=e0d6d9411fa25082b927b9689ec4a508c3648cbd&oauth2_token_id=1360442027"
 }, {
   "exercise_display_name": "Prone Mount / Dismount",
