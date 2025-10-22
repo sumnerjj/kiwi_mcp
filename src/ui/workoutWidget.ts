@@ -13,24 +13,23 @@ export const WORKOUT_WIDGET_HTML = `
 
   body {
     margin: 0;
-    padding: 0;
+    padding: 12px 16px;
   }
 
   .app-shell {
     display: flex;
     flex-direction: column;
-    gap: 0rem;
-    padding: 1.25rem;
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(12px);
-    border-radius: 16px;
+    gap: 0;
+    padding: 0.75rem 1rem 1.1rem;
+    margin: 0;
+    background: transparent;
+    border-radius: 24px;
     border: 1px solid rgba(0, 0, 0, 0.08);
     color: #1a1a1a;
   }
 
   @media (prefers-color-scheme: dark) {
     .app-shell {
-      background: rgba(18, 18, 18, 0.9);
       border-color: rgba(255, 255, 255, 0.12);
       color: #f2f2f2;
     }
@@ -46,21 +45,17 @@ export const WORKOUT_WIDGET_HTML = `
 
   .sessions-grid {
     display: grid;
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
   .session-card {
-    padding: 1rem 0;
+    padding: 0.5rem 0 0.25rem;
   }
 
   .session-section {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .session-section + .session-section {
-    margin-top: 1.25rem;
+    gap: 0.5rem;
   }
 
   .section-title {
@@ -83,9 +78,9 @@ export const WORKOUT_WIDGET_HTML = `
   .exercise-item {
     display: grid;
     grid-template-columns: minmax(96px, 110px) 1fr;
-    gap: 0.75rem;
+    gap: 0.6rem;
     align-items: start;
-    padding: 0.75rem 0;
+    padding: 0.45rem 0;
     cursor: pointer;
   }
 
@@ -101,15 +96,16 @@ export const WORKOUT_WIDGET_HTML = `
 
   .exercise-name {
     font-weight: 600;
+    font-size: 0.875rem;
   }
 
   .exercise-details {
-    font-size: 0.9rem;
+    font-size: 0.75rem;
     opacity: 0.8;
   }
 
   .exercise-notes {
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     opacity: 0.75;
   }
 
@@ -119,7 +115,6 @@ export const WORKOUT_WIDGET_HTML = `
     border-radius: 10px;
     object-fit: cover;
     aspect-ratio: 1 / 1;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
   }
 
   .exercise-detail {
@@ -200,10 +195,6 @@ export const WORKOUT_WIDGET_HTML = `
     gap: 0.25rem;
   }
 
-  .exercise-item + .exercise-item {
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
-  }
-
   .empty-state {
     font-size: 0.95rem;
     text-align: center;
@@ -214,10 +205,6 @@ export const WORKOUT_WIDGET_HTML = `
   }
 
   @media (prefers-color-scheme: dark) {
-    .exercise-item + .exercise-item {
-      border-top-color: rgba(255, 255, 255, 0.12);
-    }
-
     .exercise-item:hover {
       background: rgba(255, 255, 255, 0.05);
     }
@@ -406,11 +393,6 @@ export const WORKOUT_WIDGET_HTML = `
 
     teardownHls();
     clearRoot();
-
-    const summaryText = plan.summary || 'Kiwi Fitness workout plan';
-    if (summaryText.length) {
-      root.appendChild(create('p', 'plan-tagline', summaryText));
-    }
 
     const sessionsContainer = create('section', 'sessions-grid');
     (plan.schedule || []).forEach((session, sessionIndex) => {
