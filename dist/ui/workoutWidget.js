@@ -13,6 +13,8 @@ export const WORKOUT_WIDGET_HTML = `
   body {
     margin: 0;
     padding: 12px 16px;
+    overflow: hidden;
+    height: auto;
   }
 
   .app-shell {
@@ -25,6 +27,8 @@ export const WORKOUT_WIDGET_HTML = `
     border-radius: 24px;
     border: 1px solid rgba(0, 0, 0, 0.08);
     color: #1a1a1a;
+    overflow: hidden;
+    height: auto;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -45,6 +49,7 @@ export const WORKOUT_WIDGET_HTML = `
   .sessions-grid {
     display: grid;
     gap: 0.75rem;
+    overflow: visible;
   }
 
   .session-card {
@@ -122,6 +127,7 @@ export const WORKOUT_WIDGET_HTML = `
     gap: 1rem;
     align-items: center;
     text-align: center;
+    overflow: visible;
   }
 
   .detail-title {
