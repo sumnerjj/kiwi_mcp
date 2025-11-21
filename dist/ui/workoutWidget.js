@@ -12,7 +12,7 @@ export const WORKOUT_WIDGET_HTML = `
 
   body {
     margin: 0;
-    padding: 12px 16px;
+    padding: 16px;
     overflow: hidden;
     height: auto;
   }
@@ -53,7 +53,17 @@ export const WORKOUT_WIDGET_HTML = `
   }
 
   .session-card {
-    padding: 0.5rem 0 0.25rem;
+    padding: 0.75rem;
+    border: 1.5px solid rgba(0, 0, 0, 0.18);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .session-card {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(25, 25, 25, 0.4);
+    }
   }
 
   .session-section {
@@ -85,38 +95,27 @@ export const WORKOUT_WIDGET_HTML = `
     gap: 0.6rem;
     align-items: start;
     padding: 0.45rem 0;
-    cursor: pointer;
-  }
-
-  .exercise-item:hover {
-    background: rgba(0, 0, 0, 0.03);
-  }
-
-  .exercise-item:focus-visible {
-    outline: 2px solid rgba(17, 126, 255, 0.7);
-    outline-offset: 4px;
-    border-radius: 10px;
   }
 
   .exercise-name {
     font-weight: 600;
-    font-size: 0.875rem;
+    font-size: 14px;
   }
 
   .exercise-details {
-    font-size: 0.75rem;
+    font-size: 12px;
     opacity: 0.8;
   }
 
   .exercise-notes {
-    font-size: 0.75rem;
+    font-size: 12px;
     opacity: 0.75;
   }
 
   .exercise-media img {
     width: 100%;
     max-width: 110px;
-    border-radius: 10px;
+    border-radius: 24px;
     object-fit: cover;
     aspect-ratio: 1 / 1;
   }
@@ -146,8 +145,7 @@ export const WORKOUT_WIDGET_HTML = `
   .detail-video {
     width: 100%;
     max-width: 520px;
-    border-radius: 14px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    border-radius: 24px;
     background: #000;
   }
 
@@ -210,10 +208,6 @@ export const WORKOUT_WIDGET_HTML = `
   }
 
   @media (prefers-color-scheme: dark) {
-    .exercise-item:hover {
-      background: rgba(255, 255, 255, 0.05);
-    }
-
     .empty-state {
       border-color: rgba(255, 255, 255, 0.2);
       background: rgba(25, 25, 25, 0.6);
@@ -307,7 +301,6 @@ export const WORKOUT_WIDGET_HTML = `
 
     exercises.forEach((exercise, exerciseIndex) => {
       const item = create('li', 'exercise-item');
-      item.tabIndex = 0;
       if (exercise.imageUrl) {
         const media = create('div', 'exercise-media');
         const img = document.createElement('img');
@@ -337,24 +330,6 @@ export const WORKOUT_WIDGET_HTML = `
       }
 
       item.appendChild(content);
-
-      const selection = {
-        sessionIndex,
-        blockIndex,
-        exerciseIndex
-      };
-
-      const handleSelect = (event) => {
-        event.preventDefault();
-        selectExercise(selection);
-      };
-
-      item.addEventListener('click', handleSelect);
-      item.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          handleSelect(event);
-        }
-      });
 
       list.appendChild(item);
     });
@@ -578,7 +553,8 @@ export const WORKOUT_WIDGET_HTML = `
     }
 
     if (state.selected) {
-      renderExerciseDetail(state.selected);
+      // renderExerciseDetail(state.selected);
+      renderPlanList();
     } else {
       renderPlanList();
     }
