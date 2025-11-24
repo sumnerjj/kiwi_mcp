@@ -93,9 +93,13 @@ export const WORKOUT_WIDGET_HTML = `
   .exercise-item {
     display: grid;
     grid-template-columns: minmax(96px, 110px) 1fr;
-    gap: 0.6rem;
-    align-items: start;
-    padding: 0.45rem 0;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.75rem 0;
+  }
+
+  .exercise-item:first-child {
+    padding-top: 0;
   }
 
   .exercise-name {
@@ -116,7 +120,7 @@ export const WORKOUT_WIDGET_HTML = `
   .exercise-media img {
     width: 100%;
     max-width: 110px;
-    border-radius: 24px;
+    border-radius: 16px;
     object-fit: cover;
     aspect-ratio: 1 / 1;
   }
