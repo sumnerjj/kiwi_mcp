@@ -21,11 +21,9 @@ export const WORKOUT_WIDGET_HTML = `
     display: flex;
     flex-direction: column;
     gap: 0;
-    padding: 0.75rem 1rem 1.1rem;
+    padding: 0;
     margin: 0;
     background: transparent;
-    border-radius: 24px;
-    border: 1px solid rgba(0, 0, 0, 0.08);
     color: #1a1a1a;
     overflow: hidden;
     height: auto;
@@ -33,7 +31,6 @@ export const WORKOUT_WIDGET_HTML = `
 
   @media (prefers-color-scheme: dark) {
     .app-shell {
-      border-color: rgba(255, 255, 255, 0.12);
       color: #f2f2f2;
     }
   }
