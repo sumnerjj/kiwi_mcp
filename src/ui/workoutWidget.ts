@@ -99,6 +99,10 @@ export const WORKOUT_WIDGET_HTML = `
     padding-top: 0;
   }
 
+  .exercise-item:last-child {
+    padding-bottom: 0;
+  }
+
   .exercise-name {
     font-weight: 600;
     font-size: 14px;
