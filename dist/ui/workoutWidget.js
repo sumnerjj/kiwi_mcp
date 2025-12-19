@@ -4,63 +4,101 @@ export const WORKOUT_WIDGET_HTML = `
   <div class="empty-state">Waiting for a workout plan…</div>
 </div>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
   :root {
-    color-scheme: light dark;
-    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background-color: transparent;
+    color-scheme: dark;
+    font-family: 'Space Grotesk', 'SF Pro Display', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #0b0c10;
   }
 
   body {
     margin: 0;
-    padding: 16px;
-    overflow: visible;
-    height: auto;
+    padding: 22px;
+    min-height: 100vh;
+    background:
+      radial-gradient(120% 100% at 0% 0%, rgba(86, 112, 255, 0.2), transparent 45%),
+      radial-gradient(80% 90% at 100% 10%, rgba(255, 132, 124, 0.14), transparent 35%),
+      #0b0c10;
+    color: #f3f5fa;
+    overflow: auto;
   }
 
   .app-shell {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    padding: 0;
-    margin: 0;
-    background: transparent;
-    color: #1a1a1a;
-    overflow: visible;
-    height: auto;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 18px;
+    background: rgba(14, 16, 22, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 30px;
+    box-shadow: 0 24px 120px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
   }
 
-  @media (prefers-color-scheme: dark) {
-    .app-shell {
-      color: #f2f2f2;
-    }
+  .plan-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 22px;
+    padding: 18px;
+  }
+
+  .plan-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .plan-eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #9fb3ff;
+    font-weight: 600;
   }
 
   .plan-tagline {
     margin: 0;
-    font-size: 1rem;
+    font-size: 15px;
     font-weight: 500;
-    line-height: 1.5;
-    color: inherit;
+    line-height: 1.6;
+    color: #dce2f3;
   }
 
   .sessions-grid {
-    display: grid;
-    gap: 0.75rem;
-    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
   }
 
   .session-card {
-    padding: 0.75rem;
-    border: 1.5px solid rgba(0, 0, 0, 0.18);
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.5);
+    padding: 1.1rem;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 18px;
+    background: rgba(18, 20, 26, 0.9);
   }
 
-  @media (prefers-color-scheme: dark) {
-    .session-card {
-      border-color: rgba(255, 255, 255, 0.22);
-      background: rgba(25, 25, 25, 0.4);
-    }
+  .session-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .session-pill {
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #e8ecf7;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .session-focus {
+    font-size: 14px;
+    color: #b9c3d6;
   }
 
   .session-section {
@@ -70,11 +108,12 @@ export const WORKOUT_WIDGET_HTML = `
   }
 
   .section-title {
-    margin: 1rem 0 0.5rem;
-    font-size: 0.9rem;
-    font-weight: 600;
+    margin: 0.75rem 0 0.2rem;
+    font-size: 0.85rem;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
+    color: #8f9bb0;
   }
 
   ul {
@@ -88,14 +127,16 @@ export const WORKOUT_WIDGET_HTML = `
 
   .exercise-item {
     display: grid;
-    grid-template-columns: minmax(96px, 110px) 1fr;
-    gap: 0.75rem;
+    grid-template-columns: 108px 1fr;
+    gap: 1rem;
     align-items: center;
-    padding: 0.75rem 0;
+    padding: 1rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
   }
 
   .exercise-item:first-child {
     padding-top: 0;
+    border-top: none;
   }
 
   .exercise-item:last-child {
@@ -103,26 +144,32 @@ export const WORKOUT_WIDGET_HTML = `
   }
 
   .exercise-name {
-    font-weight: 600;
-    font-size: 14px;
+    font-weight: 700;
+    font-size: 15px;
+    color: #f5f7fd;
   }
 
   .exercise-details {
-    font-size: 12px;
-    opacity: 0.8;
+    font-size: 13px;
+    color: #c4cddd;
   }
 
   .exercise-notes {
     font-size: 12px;
-    opacity: 0.75;
+    color: #9aa6bd;
+  }
+
+  .exercise-target {
+    font-size: 12px;
+    color: #9aa6bd;
   }
 
   .exercise-media img {
     width: 100%;
-    max-width: 110px;
+    height: 96px;
     border-radius: 16px;
     object-fit: cover;
-    aspect-ratio: 1 / 1;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
   }
 
   .exercise-detail {
@@ -168,28 +215,32 @@ export const WORKOUT_WIDGET_HTML = `
 
   .detail-button {
     border: none;
-    background: #0b5eff;
+    background: linear-gradient(120deg, #586bff, #3f8cff);
     color: #fff;
-    font-weight: 600;
+    font-weight: 700;
     padding: 0.65rem 1.4rem;
     border-radius: 999px;
     cursor: pointer;
-    transition: background 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 10px 30px rgba(60, 114, 255, 0.35);
   }
 
   .detail-button.secondary {
-    background: rgba(0, 0, 0, 0.08);
-    color: inherit;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e4e8f3;
+    box-shadow: none;
   }
 
   .detail-button:disabled {
-    background: rgba(0, 0, 0, 0.15);
-    color: rgba(0, 0, 0, 0.45);
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.4);
     cursor: not-allowed;
+    box-shadow: none;
   }
 
   .detail-button:not(:disabled):hover {
-    background: #004be1;
+    transform: translateY(-1px);
+    box-shadow: 0 14px 36px rgba(60, 114, 255, 0.45);
   }
 
   .detail-meta {
@@ -206,26 +257,16 @@ export const WORKOUT_WIDGET_HTML = `
   .empty-state {
     font-size: 0.95rem;
     text-align: center;
-    padding: 1rem;
-    border: 1px dashed rgba(0, 0, 0, 0.2);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.5);
+    padding: 1.25rem;
+    border: 1px dashed rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    color: #cfd7ea;
   }
 
   @media (prefers-color-scheme: dark) {
     .empty-state {
       border-color: rgba(255, 255, 255, 0.2);
-      background: rgba(25, 25, 25, 0.6);
-    }
-
-    .detail-button.secondary {
-      background: rgba(255, 255, 255, 0.12);
-      color: inherit;
-    }
-
-    .detail-button:disabled {
-      background: rgba(255, 255, 255, 0.12);
-      color: rgba(255, 255, 255, 0.4);
     }
   }
 
@@ -330,6 +371,17 @@ export const WORKOUT_WIDGET_HTML = `
         content.appendChild(create('span', 'exercise-details', detailParts.join(' · ')));
       }
 
+      const targetText =
+        exercise.target ||
+        exercise.targetMuscleGroup ||
+        exercise.primaryMuscle ||
+        exercise.focusArea ||
+        exercise.focus;
+
+      if (targetText) {
+        content.appendChild(create('span', 'exercise-target', 'Target: ' + targetText));
+      }
+
       if (exercise.notes) {
         content.appendChild(create('span', 'exercise-notes', exercise.notes));
       }
@@ -344,6 +396,17 @@ export const WORKOUT_WIDGET_HTML = `
 
   const renderSession = (session, sessionIndex) => {
     const card = create('article', 'session-card');
+
+    const meta = create('div', 'session-meta');
+    if (session && session.day) {
+      meta.appendChild(create('span', 'session-pill', session.day));
+    }
+    if (session && session.focus) {
+      meta.appendChild(create('span', 'session-focus', session.focus));
+    }
+    if (meta.childNodes.length) {
+      card.appendChild(meta);
+    }
 
     const blocks = Array.isArray(session.blocks) ? session.blocks : [];
     const showBlockTitles = blocks.length > 1;
@@ -376,14 +439,30 @@ export const WORKOUT_WIDGET_HTML = `
       return;
     }
 
+    const schedule = Array.isArray(plan.schedule) ? plan.schedule : [];
+    if (!schedule.length) {
+      renderEmpty('No exercises in this plan yet.');
+      return;
+    }
+
     teardownHls();
     clearRoot();
 
+    const shell = create('section', 'plan-shell');
+
+    const header = create('div', 'plan-header');
+    header.appendChild(create('span', 'plan-eyebrow', 'Workout Plan'));
+    if (plan.summary) {
+      header.appendChild(create('p', 'plan-tagline', plan.summary));
+    }
+    shell.appendChild(header);
+
     const sessionsContainer = create('section', 'sessions-grid');
-    (plan.schedule || []).forEach((session, sessionIndex) => {
+    schedule.forEach((session, sessionIndex) => {
       sessionsContainer.appendChild(renderSession(session, sessionIndex));
     });
-    root.appendChild(sessionsContainer);
+    shell.appendChild(sessionsContainer);
+    root.appendChild(shell);
   };
 
   const findNextSelection = (selection) => {

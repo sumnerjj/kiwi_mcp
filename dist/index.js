@@ -1302,7 +1302,9 @@ server.registerTool('generate-workout', {
     inputSchema: workoutRequestShape,
     outputSchema: workoutPlanShape,
     annotations: {
-        readOnlyHint: true
+        readOnlyHint: true,
+        destructiveHint: false,
+        openWorldHint: false
     },
     _meta: {
         'openai/outputTemplate': WORKOUT_WIDGET_URI,
