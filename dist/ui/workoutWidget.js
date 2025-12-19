@@ -13,7 +13,7 @@ export const WORKOUT_WIDGET_HTML = `
   body {
     margin: 0;
     padding: 16px;
-    overflow: hidden;
+    overflow: visible;
     height: auto;
   }
 
@@ -25,7 +25,7 @@ export const WORKOUT_WIDGET_HTML = `
     margin: 0;
     background: transparent;
     color: #1a1a1a;
-    overflow: hidden;
+    overflow: visible;
     height: auto;
   }
 
