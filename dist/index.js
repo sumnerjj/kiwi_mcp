@@ -1409,6 +1409,10 @@ function startHttp() {
     app.get('/health', (_req, res) => {
         res.status(200).json({ status: 'ok', name: SERVER_NAME, version: SERVER_VERSION });
     });
+    // OpenAI domain verification
+    app.get('/.well-known/openai-apps-challenge', (_req, res) => {
+        res.type('text/plain').send('p9q-jBNDq_58kDEQGdFU9fSXBeWqyCRS5uHrkBwe4o4');
+    });
     app.post('/mcp', async (req, res) => {
         const transport = new StreamableHTTPServerTransport({
             sessionIdGenerator: undefined,
