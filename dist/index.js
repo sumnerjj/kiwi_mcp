@@ -1245,6 +1245,16 @@ const server = new McpServer({
 });
 console.log('[kiwi-fitness] server instructions:', SERVER_INSTRUCTIONS);
 console.log('[kiwi-fitness] POPULAR_EXERCISES_PAYLOAD:', POPULAR_EXERCISES_PAYLOAD);
+// ChatGPT renders the widget in a sandbox whose Content-Security-Policy blocks every origin the
+// template doesn't declare, so list everything the widget loads. Declared under both the Apps SDK
+// key (openai/widgetCSP) and the MCP Apps key (ui.csp); ChatGPT reads one or the other.
+const WIDGET_ORIGIN = 'https://kiwi-fitness-mcp.fly.dev';
+const WIDGET_RESOURCE_DOMAINS = [
+    'https://app.exrx.net', // exercise images
+    'https://fonts.googleapis.com', // Space Grotesk stylesheet
+    'https://fonts.gstatic.com', // font files
+    'https://cdn.jsdelivr.net' // hls.js (exercise videos)
+];
 server.registerResource('kiwi-workout-widget', WORKOUT_WIDGET_URI, {
     title: 'Kiwi Fitness workout planner widget',
     description: 'HTML template that renders structured Kiwi workout plans inside ChatGPT.'
@@ -1255,7 +1265,10 @@ server.registerResource('kiwi-workout-widget', WORKOUT_WIDGET_URI, {
             mimeType: 'text/html+skybridge',
             text: WORKOUT_WIDGET_HTML.trim(),
             _meta: {
-                'openai/widgetDescription': 'Displays a day-by-day Kiwi Fitness workout plan with warm-ups, main work, and coaching notes.'
+                'openai/widgetDescription': 'Displays a day-by-day Kiwi Fitness workout plan with warm-ups, main work, and coaching notes.',
+                'openai/widgetDomain': WIDGET_ORIGIN,
+                'openai/widgetCSP': { connect_domains: [], resource_domains: WIDGET_RESOURCE_DOMAINS },
+                ui: { domain: WIDGET_ORIGIN, csp: { connectDomains: [], resourceDomains: WIDGET_RESOURCE_DOMAINS } }
             }
         }
     ]

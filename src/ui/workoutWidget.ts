@@ -1,4 +1,4 @@
-export const WORKOUT_WIDGET_URI = 'ui://kiwi/workout-plan-v1.html';
+export const WORKOUT_WIDGET_URI = 'ui://kiwi/workout-plan-v2.html';
 
 export const WORKOUT_WIDGET_HTML = `
 <div id="kiwi-workout-root" class="app-shell">
