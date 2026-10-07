@@ -182,143 +182,118 @@ function uniqueExerciseId(name) {
     generatedSlugCounts.set(base, count + 1);
     return count === 0 ? base : `${base}-${count + 1}`;
 }
+// Which part of the body each catalog target muscle belongs to.
+const MUSCLE_FOCUS = {
+    'Gluteus Maximus': 'lower_body',
+    Quadriceps: 'lower_body',
+    Hamstrings: 'lower_body',
+    'General Calf / Gastrocnemius': 'lower_body',
+    Soleus: 'lower_body',
+    'Tibialis Anterior': 'lower_body',
+    'Hip Adductors': 'lower_body',
+    'Hip Abductors': 'lower_body',
+    Piriformis: 'lower_body',
+    'Deep External Rotators': 'lower_body',
+    'Plantar Fascia': 'lower_body',
+    'Rectus Abdominis': 'core',
+    Obliques: 'core',
+    'Erector Spinae': 'core',
+    'Hip Flexors': 'core',
+    'Latissimus Dorsi and Teres Major': 'upper_body',
+    'General Back': 'upper_body',
+    Rhomboids: 'upper_body',
+    'General Chest / Pectoralis Major, Sternal': 'upper_body',
+    'Pectoralis Major, Clavicular': 'upper_body',
+    'Pectoralis Minor': 'upper_body',
+    'Serratus Anterior': 'upper_body',
+    'Anterior Deltoid': 'upper_body',
+    'Lateral Deltoid': 'upper_body',
+    'Posterior Deltoid': 'upper_body',
+    'Infraspinatus and Teres Minor': 'upper_body',
+    Supraspinatus: 'upper_body',
+    Subscapularis: 'upper_body',
+    'Trapezius Upper Fibers and Levator Scapulae': 'upper_body',
+    'Triceps Brachii': 'upper_body',
+    'Biceps Brachii': 'upper_body',
+    Brachialis: 'upper_body',
+    Brachioradialis: 'upper_body',
+    'Wrist Flexors': 'upper_body',
+    'Wrist Extensors': 'upper_body',
+    Supinators: 'upper_body',
+    Pronators: 'upper_body',
+    Sternocleidomastoid: 'upper_body',
+    Splenius: 'upper_body'
+};
+// Stretching and cardio are about the kind of work, whatever muscle is listed.
+const MOBILITY_NAME = /\b(stretch(es)?|mobility|flexibility|yoga|foam roll(er|ing)?|pigeon|cat[- ]?cow|world'?s greatest)\b/;
+const CONDITIONING_NAME = /\b(cardio|conditioning|burpees?|jumping jacks?|mountain climbers?|sprints?|run|running|jog|jogging|bike|cycling|ergometer|ergonometer|rowing|rower|treadmill|jump rope|battle ropes?|skaters?|high knees?|lateral shuffle)\b/;
+// Erector Spinae covers heavy hinges (lower-body lifts) as well as back-extension and stability work.
+const HINGE_NAME = /\b(deadlifts?|good[- ]?mornings?|rack pulls?|block pulls?)\b/;
+// For exercises the catalog lists without a muscle, go by whole words in the name.
 const FOCUS_RULES = [
-    {
-        focus: 'conditioning',
-        patterns: [
-            /cardio/,
-            /conditioning/,
-            /burpee/,
-            /jump(ing)?\s+jack/,
-            /mountain\s+climber/,
-            /sprint/,
-            /run/,
-            /row/,
-            /erg/,
-            /bike/,
-            /cycling/,
-            /jump\s*rope/,
-            /battle\s+rope/,
-            /skater/,
-            /high\s+knees/,
-            /lateral\s+shuffle/
-        ]
-    },
-    {
-        focus: 'mobility',
-        patterns: [
-            /stretch/,
-            /mobility/,
-            /flexibility/,
-            /yoga/,
-            /opener/,
-            /dislocate/,
-            /thoracic/,
-            /pigeon/,
-            /cat-?cow/,
-            /rotation/,
-            /prayer/,
-            /foam\s+roll/,
-            /world'?s\s+greatest/
-        ]
-    },
+    { focus: 'mobility', pattern: /\b(opener|dislocates?|thoracic|rotations?|prayer)\b/ },
     {
         focus: 'core',
-        patterns: [
-            /core/,
-            /ab/,
-            /oblique/,
-            /plank/,
-            /hollow/,
-            /crunch/,
-            /sit[-\s]?up/,
-            /pallof/,
-            /anti-rotation/,
-            /dead\s+bug/,
-            /leg\s+raise/,
-            /flutter/,
-            /v-?up/,
-            /dragon\s+flag/
-        ]
-    },
-    {
-        focus: 'lower_body',
-        patterns: [
-            /lower/,
-            /leg/,
-            /glute/,
-            /quad/,
-            /hamstring/,
-            /calf/,
-            /hip/,
-            /thigh/,
-            /squat/,
-            /lunge/,
-            /hinge/,
-            /deadlift/,
-            /step[-\s]?up/,
-            /split\s+squat/,
-            /leg\s+press/,
-            /extension/,
-            /curl/,
-            /bridge/,
-            /thrust/
-        ]
-    },
-    {
-        focus: 'upper_body',
-        patterns: [
-            /upper/,
-            /chest/,
-            /shoulder/,
-            /deltoid/,
-            /tricep/,
-            /bicep/,
-            /back/,
-            /row/,
-            /press/,
-            /pull/,
-            /push-?up/,
-            /dip/,
-            /fly/,
-            /lat/,
-            /pec/,
-            /curl/,
-            /extension/,
-            /raise/,
-            /pullover/,
-            /face\s+pull/,
-            /chin[-\s]?up/,
-            /pull[-\s]?up/
-        ]
+        pattern: /\b(core|abs?|abdominals?|obliques?|planks?|hollow|crunch(es)?|sit[- ]?ups?|pallof|anti[- ]rotation|dead bugs?|leg raises?|flutter kicks?|v[- ]?ups?|dragon flags?)\b/
     },
     {
         focus: 'full_body',
-        patterns: [/full\s+body/, /total\s+body/, /whole\s+body/, /complex/, /clean\s+and\s+press/]
+        pattern: /\b(full body|total body|whole body|complex|clean|snatch|jerk|thrusters?|get[- ]?ups?|carry|farmer'?s walk)\b/
+    },
+    {
+        focus: 'lower_body',
+        pattern: /\b(legs?|glutes?|quads?|hamstrings?|calf|calves|hips?|thighs?|squats?|lunges?|hinge|deadlifts?|step[- ]?ups?|leg press|leg curls?|leg extensions?|bridges?|thrusts?|jumps?)\b/
+    },
+    {
+        focus: 'upper_body',
+        pattern: /\b(chest|shoulders?|deltoids?|triceps?|biceps?|back|rows?|press(es)?|pulls?|push[- ]?ups?|dips?|fly|flyes|flies|lats?|pecs?|curls?|extensions?|raises?|pullovers?|chin[- ]?ups?|pull[- ]?ups?)\b/
     }
 ];
-function deriveFocusArea(record) {
-    const target = record.target_muscle_group?.toLowerCase() ?? '';
-    const search = (record.exercise_search_name ?? record.exercise_display_name).toLowerCase();
-    const combined = `${target} ${search}`;
-    for (const rule of FOCUS_RULES) {
-        if (rule.patterns.some((pattern) => pattern.test(combined))) {
-            return rule.focus;
-        }
-    }
-    if (target.includes('lower')) {
-        return 'lower_body';
-    }
-    if (target.includes('upper')) {
-        return 'upper_body';
-    }
-    if (target.includes('core') || target.includes('ab')) {
-        return 'core';
-    }
-    if (target.includes('mobility') || target.includes('flexibility')) {
+function deriveFocusArea(record, targetGroup) {
+    const name = (record.exercise_search_name ?? record.exercise_display_name).toLowerCase();
+    if (MOBILITY_NAME.test(name)) {
         return 'mobility';
     }
-    return 'full_body';
+    if (CONDITIONING_NAME.test(name)) {
+        return 'conditioning';
+    }
+    if (targetGroup === 'Erector Spinae' && HINGE_NAME.test(name)) {
+        return 'lower_body';
+    }
+    const byMuscle = targetGroup ? MUSCLE_FOCUS[targetGroup] : undefined;
+    if (byMuscle) {
+        return byMuscle;
+    }
+    return FOCUS_RULES.find((rule) => rule.pattern.test(name))?.focus ?? 'full_body';
+}
+// ExRx files some exercises under a category instead of a muscle: "Miscellaneous", or the Olympic
+// lift they assist ("Clean and Jerk", "Snatch"). Shown as a target, those read as nonsense.
+const NON_MUSCLE_TARGET_GROUPS = new Set(['miscellaneous', 'clean and jerk', 'snatch']);
+// Popular exercises the catalog lists under a category or with no target, with the muscle they mainly
+// work, labelled the way the catalog labels similar exercises (e.g. its stiff-leg deadlifts are
+// Gluteus Maximus). Whole-body lifts and carries (burpee, thruster, Turkish get-up, farmer's walk,
+// kettlebell snatch, box jump) keep no single target.
+const TARGET_MUSCLE_OVERRIDES = {
+    'Barbell Romanian Deadlift': 'Gluteus Maximus',
+    'Kettlebell Goblet Squat': 'Quadriceps',
+    'Walking Lunge': 'Quadriceps',
+    'Barbell Bulgarian Squat': 'Quadriceps',
+    'Kettlebell Swing': 'Gluteus Maximus',
+    'Kettlebell Two Arm Swing': 'Gluteus Maximus',
+    'Kettlebell Alternating Swing Catch': 'Gluteus Maximus',
+    'Kettlebell Press': 'Anterior Deltoid',
+    'Cable Face Pull': 'Posterior Deltoid',
+    'Sled Push': 'Quadriceps',
+    'Medicine Ball Russian Twist': 'Obliques',
+    'Mountain Climber': 'Hip Flexors'
+};
+function resolveTargetMuscleGroup(record) {
+    const searchName = (record.exercise_search_name ?? record.exercise_display_name).trim();
+    const listed = record.target_muscle_group?.trim();
+    if (TARGET_MUSCLE_OVERRIDES[searchName]) {
+        return TARGET_MUSCLE_OVERRIDES[searchName];
+    }
+    return listed && !NON_MUSCLE_TARGET_GROUPS.has(listed.toLowerCase()) ? listed : undefined;
 }
 const EQUIPMENT_RULES = [
     {
@@ -449,6 +424,89 @@ const EQUIPMENT_MODIFIER_TOKENS = new Set([
     'weighted',
     'assisted'
 ]);
+const NAME_STOP_WORDS = new Set(['with', 'and', 'the', 'on', 'of', 'to', 'in', 'or', 'for']);
+const NAME_EQUIPMENT_WORDS = new Set([...EQUIPMENT_MODIFIER_TOKENS, 'plate', 'loaded', 'selectorized', 'suspended']);
+// Common gym names the ExRx catalog words differently.
+const NAME_ALIASES = [
+    [/\bback squats?\b/g, 'squat'],
+    [/\bfarmer['’]?s? carry\b/g, "farmer's walk"],
+    [/\b(rowing machine|rower)\b/g, 'row ergometer'],
+    [/\boverhead press\b/g, 'shoulder press']
+];
+const IRREGULAR_STEMS = { flyes: 'fly', flies: 'fly', calves: 'calf' };
+function stemNameToken(token) {
+    if (IRREGULAR_STEMS[token]) {
+        return IRREGULAR_STEMS[token];
+    }
+    if (token.length > 4 && /(ss|x|ch|sh)es$/.test(token)) {
+        return token.slice(0, -2); // presses -> press, crunches -> crunch
+    }
+    if (token.length >= 3 && token.endsWith('s') && !token.endsWith('ss')) {
+        return token.slice(0, -1); // push-ups -> push up, lunges -> lunge, biceps -> bicep
+    }
+    return token;
+}
+function applyNameAliases(text) {
+    let normalized = text.toLowerCase();
+    for (const [pattern, replacement] of NAME_ALIASES) {
+        normalized = normalized.replace(pattern, replacement);
+    }
+    return normalized;
+}
+function nameTokens(text) {
+    return applyNameAliases(text)
+        .replace(/['’]/g, '')
+        .split(/[^a-z0-9]+/)
+        .filter((token) => token.length > 1 && !NAME_STOP_WORDS.has(token))
+        .map(stemNameToken);
+}
+// Short muscle words people put in exercise names ("tricep pushdown", "lat pulldown"), matched
+// against the exercise's target muscle since ExRx names rarely include them.
+const MUSCLE_NAME_WORDS = [
+    [/latissimus/, ['lat']],
+    [/gluteus/, ['glute']],
+    [/abdominis/, ['ab', 'abdominal']],
+    [/quadriceps/, ['quad']],
+    [/deltoid/, ['delt', 'shoulder']],
+    [/trapezius/, ['trap']],
+    [/pectoralis/, ['pec', 'chest']],
+    [/gastrocnemius/, ['calf']]
+];
+const exerciseNameTokenCache = new Map();
+function exerciseNameTokens(exercise) {
+    let tokens = exerciseNameTokenCache.get(exercise.id);
+    if (!tokens) {
+        const target = exercise.targetMuscleGroup ?? '';
+        tokens = new Set([...nameTokens(exercise.searchName), ...nameTokens(exercise.name), ...nameTokens(target)]);
+        for (const [pattern, words] of MUSCLE_NAME_WORDS) {
+            if (pattern.test(target.toLowerCase())) {
+                words.forEach((word) => tokens.add(word));
+            }
+        }
+        exerciseNameTokenCache.set(exercise.id, tokens);
+    }
+    return tokens;
+}
+// How well a catalog exercise matches a requested name: the share of the request's words (other
+// than equipment) it has, and how many words of its own it adds (equipment counted separately, so
+// "Pull-ups" prefers "Pull-up" over "Machine-assisted Pull-up" unless equipment was asked for).
+function nameMatch(queryTokens, queryWords, exercise) {
+    if (!queryWords.length) {
+        return { coverage: 0, extraWords: 0, extraEquipment: 0 };
+    }
+    const tokens = exerciseNameTokens(exercise);
+    const covered = queryWords.filter((word) => tokens.has(word)).length;
+    const query = new Set(queryTokens);
+    const extras = nameTokens(exercise.searchName).filter((token) => !query.has(token));
+    const extraEquipment = extras.filter((token) => NAME_EQUIPMENT_WORDS.has(token)).length;
+    return { coverage: covered / queryWords.length, extraWords: extras.length - extraEquipment, extraEquipment };
+}
+// A requested name matches when the exercise has all of its words, or 2 of every 3 for names of
+// three or more words ("Bulgarian Split Squat" -> "Split Squat"). Anything looser is not the same
+// exercise, so it's reported as unmatched instead of being swapped in.
+function isNameMatch(queryWords, coverage) {
+    return coverage === 1 || (queryWords.length >= 3 && coverage >= 2 / 3);
+}
 function buildPrescription(focus, targetGroup) {
     const base = { ...DEFAULT_PRESCRIPTIONS[focus] };
     if (targetGroup && targetGroup.trim().length > 0) {
@@ -461,8 +519,8 @@ function buildPrescription(focus, targetGroup) {
 export const exerciseLibrary = rawExerciseRecords.map((record) => {
     const displayName = record.exercise_display_name.trim();
     const searchName = (record.exercise_search_name ?? record.exercise_display_name).trim();
-    const focus = deriveFocusArea(record);
-    const targetGroup = record.target_muscle_group?.trim() || undefined;
+    const targetGroup = resolveTargetMuscleGroup(record);
+    const focus = deriveFocusArea(record, targetGroup);
     const equipmentTags = deriveEquipmentTags(record, focus);
     const primaryGoal = derivePrimaryGoal(focus);
     const id = uniqueExerciseId(searchName);
@@ -597,6 +655,10 @@ function uniqueExercises(exercises) {
     });
     return unique;
 }
+// Same catalog exercise, or a same-named variant ("Farmer's Walk" / "Kettlebell Farmer's Walk").
+function sameExercise(a, b) {
+    return a.id === b.id || a.name.toLowerCase() === b.name.toLowerCase();
+}
 export function ensureExercisesHaveImages(exercises, focus, count, equipment) {
     const withImages = exercises.filter((exercise) => Boolean(exercise.media?.imageUrl));
     if (withImages.length >= count) {
@@ -608,7 +670,7 @@ export function ensureExercisesHaveImages(exercises, focus, count, equipment) {
         if (!exercise.media?.imageUrl) {
             return false;
         }
-        if (withImages.some((existing) => existing.id === exercise.id)) {
+        if (withImages.some((existing) => sameExercise(existing, exercise))) {
             return false;
         }
         if (exercise.focus !== focus) {
@@ -639,10 +701,10 @@ export function ensureExercisesHaveImages(exercises, focus, count, equipment) {
         if (exercise.focus !== focus) {
             return false;
         }
-        if (withImages.some((existing) => existing.id === exercise.id)) {
+        if (withImages.some((existing) => sameExercise(existing, exercise))) {
             return false;
         }
-        if (extras.some((existing) => existing.id === exercise.id)) {
+        if (extras.some((existing) => sameExercise(existing, exercise))) {
             return false;
         }
         return true;
@@ -664,13 +726,13 @@ export function ensureExercisesHaveImages(exercises, focus, count, equipment) {
         if (!exercise.media?.imageUrl) {
             return false;
         }
-        if (withImages.some((existing) => existing.id === exercise.id)) {
+        if (withImages.some((existing) => sameExercise(existing, exercise))) {
             return false;
         }
-        if (extras.some((existing) => existing.id === exercise.id)) {
+        if (extras.some((existing) => sameExercise(existing, exercise))) {
             return false;
         }
-        if (fallbackExtras.some((existing) => existing.id === exercise.id)) {
+        if (fallbackExtras.some((existing) => sameExercise(existing, exercise))) {
             return false;
         }
         return true;
@@ -744,7 +806,9 @@ function createPreferredExerciseSelector(selectedExercises) {
     };
 }
 export function scoreExercisesForCandidate(options) {
-    const normalizedQuery = options.name.toLowerCase().trim();
+    const normalizedQuery = applyNameAliases(options.name).trim();
+    const queryNameTokens = nameTokens(options.name);
+    const queryWords = queryNameTokens.filter((token) => !NAME_EQUIPMENT_WORDS.has(token));
     const queryTokens = normalizedQuery.split(/\s+/).filter(Boolean);
     const coreTokens = queryTokens.filter((token) => !EQUIPMENT_MODIFIER_TOKENS.has(token));
     const coreQuery = coreTokens.join(' ').trim();
@@ -831,15 +895,31 @@ export function scoreExercisesForCandidate(options) {
             score += 5;
         }
         score += alignmentBonus;
-        return { exercise, score };
+        return { exercise, score, ...nameMatch(queryNameTokens, queryWords, exercise) };
     });
-    scored.sort((a, b) => {
-        if (b.score === a.score) {
-            return a.exercise.name.localeCompare(b.exercise.name);
+    const ranked = options.requireNameMatch
+        ? scored.filter((entry) => isNameMatch(queryWords, entry.coverage))
+        : scored;
+    // Fullest name match first, then the usual score (name similarity, popularity, the user's
+    // equipment and goals); among equals, the plainest name ("Pull-up" over "Machine-assisted Pull-up").
+    ranked.sort((a, b) => {
+        if (options.requireNameMatch && b.coverage !== a.coverage) {
+            return b.coverage - a.coverage;
         }
-        return b.score - a.score;
+        if (b.score !== a.score) {
+            return b.score - a.score;
+        }
+        if (options.requireNameMatch && a.extraWords !== b.extraWords) {
+            return a.extraWords - b.extraWords;
+        }
+        if (options.requireNameMatch && a.extraEquipment !== b.extraEquipment) {
+            return a.extraEquipment - b.extraEquipment;
+        }
+        return a.exercise.name.localeCompare(b.exercise.name);
     });
-    return scored.slice(0, options.limit).map(({ exercise, score }) => ({ exercise, score }));
+    return ranked
+        .slice(0, options.limit)
+        .map(({ exercise, score, coverage }) => ({ exercise, score, coverage }));
 }
 export function resolveRequestedExercises(request) {
     const equipmentFilter = normalizeEquipment(request);
@@ -880,7 +960,8 @@ export function resolveRequestedExercises(request) {
                 primaryGoal: request.primaryGoal,
                 equipmentFilter: config.equipmentFilter,
                 equipmentDetailFilter: config.equipmentDetailFilter,
-                targetMuscleGroupFilter: config.targetMuscleGroupFilter
+                targetMuscleGroupFilter: config.targetMuscleGroupFilter,
+                requireNameMatch: true
             });
             if (matches.length) {
                 break;
@@ -893,7 +974,14 @@ export function resolveRequestedExercises(request) {
             if (!usedIdentifiers.has(match.exercise.id)) {
                 chosen = match.exercise;
                 usedIdentifiers.add(match.exercise.id);
-                details.push({ requestedName, matched: match.exercise, score: match.score, duplicate, attemptIndex });
+                details.push({
+                    requestedName,
+                    matched: match.exercise,
+                    score: match.score,
+                    duplicate,
+                    attemptIndex,
+                    partial: (match.coverage ?? 1) < 1
+                });
                 break;
             }
         }
@@ -901,7 +989,14 @@ export function resolveRequestedExercises(request) {
             // Accept top match even if duplicate so the request is honored.
             chosen = matches[0].exercise;
             duplicate = true;
-            details.push({ requestedName, matched: chosen, score: matches[0].score, duplicate, attemptIndex });
+            details.push({
+                requestedName,
+                matched: chosen,
+                score: matches[0].score,
+                duplicate,
+                attemptIndex,
+                partial: (matches[0].coverage ?? 1) < 1
+            });
         }
         if (chosen) {
             matched.push(chosen);
@@ -1004,8 +1099,13 @@ function createSessionBlock(focus, goal, equipment, request, preferredSelector, 
     if (forced.length > 0) {
         anchorExercises = [...forced];
         if (anchorExercises.length < baseCount) {
+            // Fill the open slots without repeating a requested exercise, even a same-named variant
+            // ("Farmer's Walk" and "Kettlebell Farmer's Walk" both display as Farmer's Walk).
             const needed = baseCount - anchorExercises.length;
-            const fillers = selectExercises(focus, goal, equipment, needed, preferredSelector, planPreferences).filter((exercise) => !forcedIds.has(exercise.id));
+            const forcedNames = new Set(forced.map((exercise) => exercise.name.toLowerCase()));
+            const fillers = selectExercises(focus, goal, equipment, needed + forced.length + 5, preferredSelector, planPreferences)
+                .filter((exercise) => !forcedIds.has(exercise.id) && !forcedNames.has(exercise.name.toLowerCase()))
+                .slice(0, needed);
             anchorExercises = [...anchorExercises, ...fillers];
         }
     }
@@ -1203,18 +1303,18 @@ const MISSING_REQUESTED_EXERCISES_ERROR_DATA = {
             sessionsPerWeek: 3,
             sessionLengthMinutes: 45,
             availableEquipment: ['dumbbells', 'bodyweight'],
-            preferredEquipmentOptions: ['Dumbbells'],
-            targetMuscleGroups: ['Shoulders', 'Core'],
+            preferredEquipmentOptions: ['Dumbbell'],
+            targetMuscleGroups: ['Lateral Deltoid', 'Rectus Abdominis'],
             preferredFocusAreas: ['upper_body'],
             injuriesOrLimitations: [],
             workoutLocation: 'gym',
             additionalPreferences: ['User did not specify exercises; chosen for balanced shoulder + core focus.'],
             requestedExerciseNames: [
                 'Dumbbell Shoulder Press',
-                'Lateral Raise',
-                'Rear Delt Fly',
-                'Face Pull',
-                'Hollow Body Hold',
+                'Dumbbell Lateral Raise',
+                'Barbell Rear Delt Raise',
+                'Cable Face Pull',
+                'Front Plank',
                 'Hanging Leg Raise'
             ]
         }
@@ -1363,8 +1463,25 @@ server.registerTool('generate-workout', {
     console.log('[generate-workout] response payload', JSON.stringify(plan, null, 2));
     let responseText = renderPlanAsMarkdown(plan);
     console.log('responseText', responseText);
-    if (resolution.unmatched.length) {
-        responseText = `**Note:** Unable to find canonical matches for: ${resolution.unmatched.join(', ')}.\n\n${responseText}`;
+    const closest = resolution.details.filter((detail) => detail.matched && detail.partial);
+    if (closest.length) {
+        const pairs = closest.map((detail) => `${detail.requestedName} → ${detail.matched.searchName}`);
+        responseText = `**Note:** No exact catalog match, so the closest exercise was used: ${pairs.join('; ')}.\n\n${responseText}`;
+    }
+    // Say what was added in place of names that didn't match, so nothing is swapped in silently.
+    const requestedIds = new Set(resolution.matched.map((exercise) => exercise.id));
+    const added = (plan.schedule[0]?.blocks[0]?.exercises ?? [])
+        .filter((exercise) => !requestedIds.has(exercise.id ?? ''))
+        .map((exercise) => exercise.name);
+    if (resolution.unmatched.length || added.length) {
+        const parts = [];
+        if (resolution.unmatched.length) {
+            parts.push(`Unable to find canonical matches for: ${resolution.unmatched.join(', ')}.`);
+        }
+        if (added.length) {
+            parts.push(`Added to fill the session: ${added.join(', ')}.`);
+        }
+        responseText = `**Note:** ${parts.join(' ')}\n\n${responseText}`;
     }
     return {
         content: [

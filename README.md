@@ -119,6 +119,12 @@ The tool returns both Markdown and structured JSON describing the workout schedu
 - Update `exerciseLibrary` in `src/index.ts` to tweak exercise selection logic or add modality-specific equipment.
 - Run `npm run build` before distributing or linking the server into ChatGPT.
 
+### Exercise Name Matching
+
+A requested name only matches a catalog exercise that has its key words (equipment words aside). Plurals and hyphens are normalized ("Push-ups" finds "Push-up"), and muscle words such as "tricep" or "lat" count when the exercise targets that muscle. Names of three or more words may match two of every three words. Nothing is swapped in silently:
+- Names with no match are listed in the response note and in `_meta.unmatchedExerciseNames`, and any exercise added to fill the session is named.
+- Inexact matches are named as substitutions ("Bulgarian Split Squat → Barbell Bulgarian Squat").
+
 ### Debugging Fuzzy Matches
 
 You can inspect the catalog’s fuzzy-search results from the command line:
